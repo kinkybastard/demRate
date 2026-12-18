@@ -1,0 +1,19 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <DrawingImage x:Key="EarmarkImage">
+        
+        <DrawingImage.Drawing>
+            
+            <DrawingGroup ClipGeometry="M0,0 V16 H16 V0 H0 Z">
+
+                <GeometryDrawing Brush="#FFFFFF" Geometry="F1 M16,16z M0,0z M6.502,7A1.5,1.5,0,1,0,6.502,4A1.5,1.5,0,0,0,6.502,7" />
+                <GeometryDrawing Brush="#FFFFFF" Geometry="F1 M16,16z M0,0z M14,14A2,2,0,0,1,12,16L4,16A2,2,0,0,1,2,14L2,2A2,2,0,0,1,4,0L9.5,0 14,4.5z M4,1A1,1,0,0,0,3,2L3,12 5.224,9.776A0.5,0.5,0,0,1,5.834,9.701L8,11 10.157,7.98A0.5,0.5,0,0,1,10.917,7.917L13,10 13,4.5 11,4.5A1.5,1.5,0,0,1,9.5,3L9.5,1z" />
+            
+            </DrawingGroup>
+            
+        </DrawingImage.Drawing>
+        
+    </DrawingImage>
+
+</ResourceDictionary>

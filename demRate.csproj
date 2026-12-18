@@ -8,4 +8,36 @@
     <UseWPF>true</UseWPF>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Page Remove="MEDIA\ICONS\EarmarkImage.xaml" />
+    <Page Remove="MEDIA\ICONS\EarmarkVideo.xaml" />
+    <Page Remove="MEDIA\ICONS\Plus.xaml" />
+    <Page Remove="MEDIA\ICONS\Star1.xaml" />
+    <Page Remove="MEDIA\ICONS\Star2.xaml" />
+    <Page Remove="MEDIA\ICONS\Star3.xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="MEDIA\ICONS\Plus.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Resource>
+    <Resource Include="MEDIA\ICONS\Star3.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Resource>
+    <Resource Include="MEDIA\ICONS\Star2.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Resource>
+    <Resource Include="MEDIA\ICONS\Star1.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Resource>
+    <Resource Include="MEDIA\ICONS\EarmarkVideo.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Resource>
+    <Resource Include="MEDIA\ICONS\EarmarkImage.xaml" />
+  </ItemGroup>
+
+
+
 </Project>
