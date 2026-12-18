@@ -3,13 +3,19 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 
+using demRate.FRAMES.FrameInfo;
+
 namespace demRate
 {
     public partial class MainWindow : Window
     {
+        private readonly PageAboutFolder pageAboutFolder = new();
+
         public MainWindow()
         {
             InitializeComponent();
+
+            LeftMenu.Navigate(pageAboutFolder);
             
             // Отслеживание изменения ширины всего окна
             this.SizeChanged += OnWindowSizeChanged;
@@ -26,7 +32,7 @@ namespace demRate
                     }
                     else
                     {
-                        BOR_App.BorderThickness = new Thickness(2);
+                        BOR_App.BorderThickness = new Thickness(0.7);  // лучше 0.7
                         LAB_MaxMin.Content = "☐";
                     }
                 }

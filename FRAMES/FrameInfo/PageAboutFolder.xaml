@@ -1,0 +1,152 @@
+﻿<Page x:Class="demRate.FRAMES.FrameInfo.PageAboutFolder"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:demRate.FRAMES.FrameInfo"
+      mc:Ignorable="d" 
+      
+      d:DesignHeight="633.04"
+      d:DesignWidth="319.8"
+      
+      Title="PageAboutFolder">
+
+    <!-- Назначение событий на кнопки -->
+    <Page.Resources>
+
+        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+
+            <EventSetter Event="MouseEnter" Handler="MouseEnter_Button" />
+            <EventSetter Event="MouseLeave" Handler="MouseLeave_Button" />
+
+        </Style>
+        
+    </Page.Resources>
+    
+    <Grid>
+        
+        <!-- Разметка -->
+        <Grid.RowDefinitions>
+            
+            <RowDefinition Height="182" /> <!-- Info -->
+            <RowDefinition Height="12" /> <!-- Разделительная линия -->
+            <RowDefinition Height="143" /> <!-- Stars -->
+            <RowDefinition Height="12" /> <!-- Разделительная линия -->
+            <RowDefinition MinHeight="223" /> <!-- Tags -->
+        
+        </Grid.RowDefinitions>
+
+        <Rectangle Grid.Row="1" Fill="#222222"/>
+        <Rectangle Grid.Row="3" Fill="#222222"/>
+
+        <!-- Info -->
+        <Grid Grid.Row="0">
+
+            <StackPanel Orientation="Vertical" Margin="25,12,25,12" VerticalAlignment="Stretch" >
+
+                <!-- Надпись -->
+                <Label Content="Info" Foreground="White" FontSize="28" />
+
+                <!-- Информация фото\видео -->
+                <StackPanel HorizontalAlignment="Left" >
+
+                    <!-- Фото -->
+                    <StackPanel Orientation="Horizontal" Margin="3,20,0,0">
+                        
+                        <Image Source="{StaticResource EarmarkImage}" Width="32" Height="32" />
+                        <TextBlock Margin="10,0,0,0" VerticalAlignment="Center" FontSize="14" Foreground="#FFFFFF">
+                        
+                            <Run Text="128 images" />
+                            <Run Text=" | " />
+                            <Run Text="423" />
+                            <Run Text="MB" />
+
+                        </TextBlock>
+
+                    </StackPanel>
+
+                    <!-- Видео -->
+                    <StackPanel Orientation="Horizontal" Margin="3,15,0,0">
+
+                        <Image Source="{StaticResource EarmarkVideo}" Width="32" Height="32" />
+                        <TextBlock Margin="10,0,0,0" VerticalAlignment="Center" FontSize="14" Foreground="#FFFFFF" >
+                            
+                            <Run Text="47 videos" />
+                            <Run Text=" | " />
+                            <Run Text="2.9" />
+                            <Run Text="GB" />
+                            <Run Text=" | " />
+                            <Run Text="2 hours" />
+
+                        </TextBlock>
+                        
+                    </StackPanel>
+                    
+
+                
+                </StackPanel>
+
+            </StackPanel>
+
+        </Grid>
+
+        <!-- Stars -->
+        <Grid Grid.Row="2">
+
+            <StackPanel Orientation="Vertical" Margin="25,12,25,12" VerticalAlignment="Stretch" >
+
+                <!-- Надпись -->
+                <Label Content="Stars" Foreground="White" FontSize="28" />
+
+                <!-- Кнопки оценок -->
+                <StackPanel Orientation="Horizontal" Margin="3,20,0,0" >
+
+                    <!-- 1 звезда -->
+                    <Button Background="#424242" Width="45" Height="45" Padding="6" BorderThickness="0" >
+                        <Image Source="{StaticResource Star1}" />
+                    </Button>
+
+                    <!-- 2 звезды -->
+                    <Button Background="#424242" Width="45" Height="45" Padding="6" BorderThickness="0" Margin="6,0,0,0" >
+                        <Image Source="{StaticResource Star2}"/>
+                    </Button>
+
+                    <!-- 3 звезды -->
+                    <Button Background="#424242" Width="45" Height="45" Padding="6" BorderThickness="0" Margin="6,0,0,0" >
+                        <Image Source="{StaticResource Star3}"/>
+                    </Button>
+                    
+                    <!-- Без оценки -->
+                    <Button Background="#424242" Width="113.8" Height="45" Padding="6" BorderThickness="0" Margin="6,0,0,0" Foreground="#FFFFFF" Content="Unrated" FontSize="20" />
+
+                </StackPanel>
+                
+            </StackPanel>
+
+        </Grid>
+        
+        <!-- Tags -->
+        <Grid Grid.Row="4">
+
+            <StackPanel Orientation="Vertical" Margin="25,12,25,12" VerticalAlignment="Stretch" >
+
+                <!-- Надпись и кнопка добавления -->
+                <DockPanel HorizontalAlignment="Stretch">
+                    
+                    <Label Content="Tags" Foreground="White" FontSize="28" DockPanel.Dock="Left"/>
+
+                    <Button HorizontalAlignment="Right" Background="#424242" Width="30" Height="30" BorderThickness="0" >
+                        <Image Source="{StaticResource Plus}"/>
+                    </Button>
+
+                </DockPanel>
+                
+                <!-- Список тегов -->
+                
+            </StackPanel>
+
+        </Grid>
+        
+    </Grid>
+    
+</Page>
