@@ -1,13 +1,19 @@
-﻿using System.Windows.Controls;
+﻿using demRate.LOGIC.FrameInfo;
+using System.Windows.Controls;
 using System.Windows.Input;
 
 namespace demRate.FRAMES.FrameInfo
 {
     public partial class PageAboutFolder : Page
     {
+
+        private readonly PageAboutFolderVM pageAboutFolderVM = new();
+
         public PageAboutFolder()
         {
             InitializeComponent();
+
+            DataContext = pageAboutFolderVM;
         }
 
         private void MouseEnter_Button(object sender, MouseEventArgs e)

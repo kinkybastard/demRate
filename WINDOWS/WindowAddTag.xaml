@@ -1,0 +1,91 @@
+﻿<Window x:Class="demRate.WINDOWS.WindowAddTag"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        
+        Title="New Tag"
+        
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        
+        Background="#222222"
+        
+        Height="300" 
+        Width="350">
+
+    <WindowChrome.WindowChrome >
+        <WindowChrome UseAeroCaptionButtons="True" CaptionHeight="0"/>
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        
+        <!-- Анимация появления и затухания -->
+        <Storyboard x:Key="StatusFade">
+            <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                             From="0" To="1" Duration="0:0:0.15"
+                             FillBehavior="HoldEnd"/>
+            <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                             To="1" 
+                             BeginTime="0:0:0.6"
+                             FillBehavior="HoldEnd"/>
+            <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                             To="0" Duration="0:0:0.30"
+                             BeginTime="0:0:1.15"
+                             FillBehavior="HoldEnd"/>
+        </Storyboard>
+        
+    </Window.Resources>
+
+    <Border CornerRadius="6"  BorderBrush ="LightPink" BorderThickness="0.7">
+
+        <!-- Разметка -->
+        <Grid Margin="25,12,25,12" >
+
+            <Grid.RowDefinitions>
+                <RowDefinition Height="60" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="30" />
+            </Grid.RowDefinitions>
+
+            <!-- Надпись -->
+            <Label Grid.Row="0" VerticalAlignment="Center" HorizontalAlignment="Left" Foreground="White" FontSize="36" Content="New tag" />
+
+            <!-- Поле ввода -->
+            <StackPanel Grid.Row="1" VerticalAlignment="Center" Orientation="Vertical">
+
+                <TextBlock x:Name="TBKStatus" Visibility="{Binding StatusVisibility}"  HorizontalAlignment="Right" Background="#2D2D2D" Foreground="#307B4F" Text="{Binding StatusText}" TextAlignment="Center" FontSize="20" FontWeight="Bold" Height="30" Width="100">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Opacity" Value="0"/>
+                            <Style.Triggers>
+
+                                <DataTrigger Binding="{Binding StatusActive}" Value="True">
+
+                                    <DataTrigger.EnterActions>
+                                        <BeginStoryboard x:Name="StatusFadeBegin" Storyboard="{StaticResource StatusFade}"/>
+                                    </DataTrigger.EnterActions>
+
+                                </DataTrigger>
+
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+
+                <TextBox Name="TBXTagName"  Background="#424242" Foreground="White" Padding="10,0,0,0" HorizontalContentAlignment="Left" VerticalContentAlignment="Center" BorderThickness="0" VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="20" MaxLength="12" Width="300" Height="50"/>
+
+            </StackPanel>
+
+            <!-- Сохранить и отменить -->
+            <StackPanel Grid.Row="2" HorizontalAlignment="Right" Orientation="Horizontal">
+
+                <Button Background="#424242" BorderThickness="0" Width="90" Foreground="White" Margin="0,0,20,0" Content="Cancel" FontSize="16" FontWeight="SemiBold" Click="ClickCancel" />
+                <Button Command="{Binding SaveNewTagCommand}" Background="#424242" BorderThickness="0" Width="90" Foreground="White" Content="Save" FontSize="16" FontWeight="SemiBold" />
+
+            </StackPanel>
+
+        </Grid>
+    </Border>
+</Window>
