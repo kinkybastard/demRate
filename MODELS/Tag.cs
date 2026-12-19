@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace demRate.MODELS
+﻿namespace demRate.MODELS
 {
     public class Tag
     {
@@ -10,26 +6,20 @@ namespace demRate.MODELS
 
         public string Name 
         { 
-            get => _name; 
-            set 
-            { 
-                if (value == null)
-                {
-                    throw new ArgumentException("The tag name must not be empty");
-                }
+            get => _name;
+            set
+            {
+                if (string.IsNullOrEmpty(value))
+                    throw new ArgumentException("Write something");
 
-                if (value.Length >= 12)
-                {
-                    throw new ArgumentException("A tag name should not exceed 12 characters");
-                }
+                if (value.Any(char.IsWhiteSpace))
+                    throw new ArgumentException("Without spaces");
 
-                 _name = value;
-            } 
-        }
+                if (value.Length > 12)
+                    throw new ArgumentException("Maximum 12 characters");
 
-        public Tag(string name)
-        {
-            Name = name;
+                _name = value;
+            }
         }
     }
 }

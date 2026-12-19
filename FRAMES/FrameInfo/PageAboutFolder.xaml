@@ -22,18 +22,23 @@
         </Style>
         
     </Page.Resources>
-    
+
     <Grid>
-        
+
         <!-- Разметка -->
         <Grid.RowDefinitions>
-            
-            <RowDefinition Height="182" /> <!-- Info -->
-            <RowDefinition Height="12" /> <!-- Разделительная линия -->
-            <RowDefinition Height="143" /> <!-- Stars -->
-            <RowDefinition Height="12" /> <!-- Разделительная линия -->
-            <RowDefinition MinHeight="223" /> <!-- Tags -->
-        
+
+            <RowDefinition Height="182" />
+            <!-- Info -->
+            <RowDefinition Height="12" />
+            <!-- Разделительная линия -->
+            <RowDefinition Height="143" />
+            <!-- Stars -->
+            <RowDefinition Height="12" />
+            <!-- Разделительная линия -->
+            <RowDefinition MinHeight="223" />
+            <!-- Tags -->
+
         </Grid.RowDefinitions>
 
         <Rectangle Grid.Row="1" Fill="#222222"/>
@@ -52,7 +57,7 @@
 
                     <!-- Фото -->
                     <StackPanel Orientation="Horizontal" Margin="3,20,0,0">
-                        
+
                         <Image Source="{StaticResource EarmarkImage}" Width="32" Height="32" />
                         <TextBlock Margin="10,0,0,0" VerticalAlignment="Center" FontSize="14" Foreground="#FFFFFF">
                         
@@ -79,11 +84,11 @@
                             <Run Text="2 hours" />
 
                         </TextBlock>
-                        
-                    </StackPanel>
-                    
 
-                
+                    </StackPanel>
+
+
+
                 </StackPanel>
 
             </StackPanel>
@@ -115,24 +120,29 @@
                     <Button Background="#424242" Width="45" Height="45" Padding="6" BorderThickness="0" Margin="6,0,0,0" >
                         <Image Source="{StaticResource Star3}"/>
                     </Button>
-                    
+
                     <!-- Без оценки -->
                     <Button Background="#424242" Width="113.8" Height="45" Padding="6" BorderThickness="0" Margin="6,0,0,0" Foreground="#FFFFFF" Content="Unrated" FontSize="20" />
 
                 </StackPanel>
-                
+
             </StackPanel>
 
         </Grid>
-        
+
         <!-- Tags -->
         <Grid Grid.Row="4">
 
-            <StackPanel Orientation="Vertical" Margin="25,12,25,12" VerticalAlignment="Stretch" >
+            <Grid Margin="25,12,25,12"  >
+
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
 
                 <!-- Надпись и кнопка добавления -->
-                <DockPanel HorizontalAlignment="Stretch">
-                    
+                <DockPanel Grid.Row="0" HorizontalAlignment="Stretch">
+
                     <Label Content="Tags" Foreground="White" FontSize="28" DockPanel.Dock="Left"/>
 
                     <Button HorizontalAlignment="Right" Background="#424242" Width="30" Height="30" BorderThickness="0" Command="{Binding AddTagCommand}" >
@@ -140,13 +150,99 @@
                     </Button>
 
                 </DockPanel>
-                
-                <!-- Список тегов -->
-                
-            </StackPanel>
 
+                <!-- Список тегов и полоса прокрутки -->
+                <ScrollViewer Grid.Row="1" Margin="0,11,0,0" VerticalScrollBarVisibility="Visible">
+
+                    <!-- Кастомизация -->
+                    <ScrollViewer.Resources>
+
+                        <!-- Кастомизация ползунка -->
+                        <Style x:Key="ThumbStyle" TargetType="Thumb">
+
+                            <!-- Переопределение системного шаблона -->
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="Thumb">
+
+                                        <Border Background="{TemplateBinding Background}"
+                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="{TemplateBinding BorderThickness}"/>
+
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+
+                            <!-- Собственные настройки -->
+                            <Setter Property="Background" Value="#424242"/>
+                            <Setter Property="BorderThickness" Value="0"/>
+                            <Setter Property="Margin" Value="0,0,0,0"/>
+                            <Setter Property="VerticalAlignment" Value="Stretch"/>
+
+                            <!-- Триггеры -->
+                            <Style.Triggers>
+
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Background" Value="#666666"/>
+                                </Trigger>
+
+                                <Trigger Property="IsDragging" Value="True">
+                                    <Setter Property="Background" Value="#888888"/>
+                                </Trigger>
+
+                            </Style.Triggers>
+
+                        </Style>
+
+                        <!-- Кастомизация полосы прокрутки -->
+                        <Style TargetType="ScrollBar">
+
+                            <!-- Переопределение системного шаблона -->
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ScrollBar">
+                                        <Border Background="{TemplateBinding Background}">
+                                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                                <Track.Thumb>
+                                                    <Thumb Style="{StaticResource ThumbStyle}"/>
+                                                </Track.Thumb>
+                                            </Track>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+
+                            <!-- Собственные настройки -->
+                            <Setter Property="Width" Value="30"/>
+                            <Setter Property="Background" Value="#222222"/>
+                        </Style>
+                    </ScrollViewer.Resources>
+
+                    <!-- Список тегов -->
+                    <ItemsControl ItemsSource="{Binding TagList}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+
+                                <!-- Контейнер для хранения -->
+                                <WrapPanel Margin="0,4,0,0" Orientation="Horizontal" />
+
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+
+                                <!-- Способ представления -->
+                                <Button Height="29" Padding="11,0,11,0" FontSize="16" Margin="0,7,7,0"
+                                        Foreground="White" Background="#424242" BorderThickness="0"
+                                        Content="{Binding Name}"/>
+
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+                
+            </Grid>
         </Grid>
-        
     </Grid>
-    
 </Page>
