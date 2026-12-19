@@ -42,6 +42,10 @@
     <Resource Include="MEDIA\ICONS\EarmarkImage.xaml" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="MEDIA\STYLES\" />
+  </ItemGroup>
+
 
 
 </Project>
