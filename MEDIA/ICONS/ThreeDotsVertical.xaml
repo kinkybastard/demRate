@@ -1,0 +1,18 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <DrawingImage x:Key="ThreeDotsVertical">
+        
+        <DrawingImage.Drawing>
+            
+            <DrawingGroup ClipGeometry="M0,0 V16 H16 V0 H0 Z">
+
+                <GeometryDrawing Brush="#FFFFFF" Geometry="F1 M16,16z M0,0z M9.5,13A1.5,1.5,0,1,1,6.5,13A1.5,1.5,0,0,1,9.5,13 M9.5,8A1.5,1.5,0,1,1,6.5,8A1.5,1.5,0,0,1,9.5,8 M9.5,3A1.5,1.5,0,1,1,6.5,3A1.5,1.5,0,0,1,9.5,3" />
+                
+            </DrawingGroup>
+            
+        </DrawingImage.Drawing>
+        
+    </DrawingImage>
+
+</ResourceDictionary>

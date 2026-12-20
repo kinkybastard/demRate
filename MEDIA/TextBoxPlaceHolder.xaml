@@ -15,11 +15,12 @@
                         <Grid>
                             <ScrollViewer x:Name="PART_ContentHost" />
                             <TextBlock x:Name="textBlock"
-                                       Margin="10,10,0,0"
+                                       Margin="{TemplateBinding Padding}"
                                        Foreground="{TemplateBinding BorderBrush}"
                                        IsHitTestVisible="False"
                                        Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
-                                       Visibility="Collapsed" />
+                                       Visibility="Collapsed"
+                                       VerticalAlignment="Center" />
                         </Grid>
                     </Border>
                     
