@@ -96,10 +96,11 @@
 
             <!-- Граница правого меню -->
             <Border Grid.Row="1" Grid.Column="1" Margin="45"
-                    Background="#2C2C2C" />
+                    Background="#2C2C2C">
 
+                <Frame Name="RightMenu" NavigationUIVisibility="Hidden" />
 
-
+            </Border>
         </Grid>
     </Border>
 </Window>

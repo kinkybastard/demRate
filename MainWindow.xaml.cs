@@ -4,19 +4,22 @@ using System.Windows.Input;
 using System.Windows.Media;
 
 using demRate.FRAMES.FrameInfo;
+using demRate.FRAMES.FrameMedia;
 
 namespace demRate
 {
     public partial class MainWindow : Window
     {
         private readonly PageAboutFolder pageAboutFolder = new();
+        private readonly PageFolderContent pageFolderContent = new();
 
         public MainWindow()
         {
             InitializeComponent();
 
             LeftMenu.Navigate(pageAboutFolder);
-            
+            RightMenu.Navigate(pageFolderContent);
+
             // Отслеживание изменения ширины всего окна
             this.SizeChanged += OnWindowSizeChanged;
 

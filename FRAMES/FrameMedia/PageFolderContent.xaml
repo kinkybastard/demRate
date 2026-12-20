@@ -1,0 +1,159 @@
+﻿<Page x:Class="demRate.FRAMES.FrameMedia.PageFolderContent"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:demRate.FRAMES.FrameMedia"
+      mc:Ignorable="d" 
+      
+      d:DesignHeight="633.04"
+      d:DesignWidth="866.2"
+      
+      SizeChanged="Page_SizeChanged"
+      
+      Title="Page_SizeChanged">
+
+    <Grid>
+
+        <!-- Разметка -->
+        <Grid.RowDefinitions>
+            <!-- Отступ сверху 12, сниху 26, высота поиска 25 -->
+            <RowDefinition Height="70" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Проводник, поиск, вид -->
+        <Grid Grid.Row="0" Margin="25,12,25,26" >
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="200" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Проводник -->
+            <Grid Grid.Column="0">
+
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="27" />
+                </Grid.ColumnDefinitions>
+
+                <TextBox Grid.Column="0" Cursor="Arrow" Height="32" FontSize="14" FontWeight="SemiBold" IsReadOnly="True" Focusable="False" VerticalContentAlignment="Center" Background="#424242" Foreground="Gray" BorderThickness="0" Padding="4,0,0,0" Text="D: \ GeForce Media \ BloodRayne 2" />
+
+                <Button Padding="3" Grid.Column="1" Margin="2,0,0,0" BorderThickness="0" Background="#424242">
+                    <Image Source="{StaticResource ThreeDotsVertical}" />
+                </Button>
+
+            </Grid>
+
+            <!-- Поиск -->
+            <TextBox Grid.Column="1" Style="{StaticResource PlaceholderTextBoxStyle}" FontSize="14" FontWeight="SemiBold" Tag="Search" VerticalContentAlignment="Center" Margin="7,0,0,0" Padding="4,0,0,0" Background="#424242" Foreground="White" BorderThickness="0" />
+        </Grid>
+
+        <!-- Папки -->
+        <ScrollViewer Grid.Row="1" Margin="25,12,25,12" VerticalScrollBarVisibility="Visible">
+
+            <!-- Кастомизация -->
+            <ScrollViewer.Resources>
+
+                <!-- Кастомизация ползунка -->
+                <Style x:Key="ThumbStyle" TargetType="Thumb">
+
+                    <!-- Переопределение системного шаблона -->
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="Thumb">
+
+                                <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"/>
+
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+
+                    <!-- Собственные настройки -->
+                    <Setter Property="Background" Value="#424242"/>
+                    <Setter Property="BorderThickness" Value="0"/>
+                    <Setter Property="Margin" Value="0,0,0,0"/>
+                    <Setter Property="VerticalAlignment" Value="Stretch"/>
+
+                    <!-- Триггеры -->
+                    <Style.Triggers>
+
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Background" Value="#666666"/>
+                        </Trigger>
+
+                        <Trigger Property="IsDragging" Value="True">
+                            <Setter Property="Background" Value="#888888"/>
+                        </Trigger>
+
+                    </Style.Triggers>
+
+                </Style>
+
+                <!-- Кастомизация полосы прокрутки -->
+                <Style TargetType="ScrollBar">
+
+                    <!-- Переопределение системного шаблона -->
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ScrollBar">
+                                <Border Background="{TemplateBinding Background}">
+                                    <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                        <Track.Thumb>
+                                            <Thumb Style="{StaticResource ThumbStyle}"/>
+                                        </Track.Thumb>
+                                    </Track>
+                                </Border>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+
+                    <!-- Собственные настройки -->
+                    <Setter Property="Width" Value="30"/>
+                    <Setter Property="Background" Value="#222222"/>
+                </Style>
+            </ScrollViewer.Resources>
+
+            <!-- Папки -->
+            <!-- <Viewbox  MinWidth="190" MaxWidth="280" MinHeight="285" MaxHeight="420"> -->
+
+            <UniformGrid Name="UGD_Images" Margin="0,0,0,0" Columns="4" VerticalAlignment="Top" HorizontalAlignment="Left">
+
+                <Viewbox  MinWidth="190" MaxWidth="390" MinHeight="285" MaxHeight="585">
+                    <Button  Margin="0,0,20,20" BorderThickness="0" Background="Transparent" Width="190" Height="285">
+                        <Image Source="/MEDIA/IMAGES/A Vampyre Story.jpg" Stretch="Fill" />
+                    </Button>
+                </Viewbox>
+
+                <Viewbox  MinWidth="190" MaxWidth="390" MinHeight="285" MaxHeight="585">
+                    <Button  Margin="0,0,20,20" BorderThickness="0" Background="Transparent" Width="190" Height="285">
+                        <Image Source="/MEDIA/IMAGES/Apocalypter.jpg" Stretch="Fill" />
+                    </Button>
+                </Viewbox>
+
+                <Viewbox  MinWidth="190" MaxWidth="390" MinHeight="285" MaxHeight="585">
+                    <Button  Margin="0,0,20,20" BorderThickness="0" Background="Transparent" Width="190" Height="285">
+                        <Image Source="/MEDIA/IMAGES/Arena Breakeout Infinitie.png" Stretch="Fill" />
+                    </Button>
+                </Viewbox>
+
+                <Viewbox  MinWidth="190" MaxWidth="390" MinHeight="285" MaxHeight="585">
+                    <Button  Margin="0,0,20,20" BorderThickness="0" Background="Transparent" Width="190" Height="285">
+                        <Image Source="/MEDIA/IMAGES/Barotrauma.jpg" Stretch="Fill" />
+                    </Button>
+                </Viewbox>
+
+                <Viewbox  MinWidth="190" MaxWidth="390" MinHeight="285" MaxHeight="585">
+                    <Button  Margin="0,0,20,20" BorderThickness="0" Background="Transparent" Width="190" Height="285">
+                        <Image Source="/MEDIA/IMAGES/Beyond Two Souls.png" Stretch="Fill" />
+                    </Button>
+                </Viewbox>
+
+            </UniformGrid>
+        </ScrollViewer>
+
+    </Grid>
+</Page>

@@ -17,6 +17,7 @@
                 <ResourceDictionary Source="/MEDIA/ICONS/Star2.xaml" />
                 <ResourceDictionary Source="/MEDIA/ICONS/Star3.xaml" />
                 <ResourceDictionary Source="/MEDIA/ICONS/Plus.xaml" />
+                <ResourceDictionary Source="/MEDIA/ICONS/ThreeDotsVertical.xaml" />
                 <ResourceDictionary Source="/MEDIA/TextBoxPlaceHolder.xaml" />
 
             </ResourceDictionary.MergedDictionaries>
