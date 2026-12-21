@@ -34,13 +34,27 @@
             <Grid Grid.Column="0">
 
                 <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="75" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="27" />
                 </Grid.ColumnDefinitions>
 
-                <TextBox Grid.Column="0" Cursor="Arrow" Height="32" FontSize="14" FontWeight="SemiBold" IsReadOnly="True" Focusable="False" VerticalContentAlignment="Center" Background="#424242" Foreground="Gray" BorderThickness="0" Padding="4,0,0,0" Text="D: \ GeForce Media \ BloodRayne 2" />
+                <Grid Grid.Column="0" HorizontalAlignment="Stretch" Background="#424242" Margin="0,0,7,0">
 
-                <Button Padding="3" Grid.Column="1" Margin="2,0,0,0" BorderThickness="0" Background="#424242">
+                    <Button Command="{Binding NavigateBackCommand}" HorizontalAlignment="Left" BorderThickness="0" Background="Transparent">
+                        <Image Source="{StaticResource ArrowLeft}" Margin="2"/>
+                    </Button>
+
+                    <Button Command="{Binding NavigateForwardCommand}" HorizontalAlignment="Right" BorderThickness="0"  Background="Transparent">
+                        <Image Source="{StaticResource ArrowRight}" Margin="2" />
+                    </Button>
+
+                </Grid>
+                
+                <!--<TextBox Grid.Column="0" Cursor="Arrow" Height="32" FontSize="14" FontWeight="SemiBold" IsReadOnly="True" Focusable="False" VerticalContentAlignment="Center" Background="#424242" Foreground="Gray" BorderThickness="0" Padding="4,0,0,0" Text="D: \ GeForce Media \ BloodRayne 2" />-->
+                <TextBlock Grid.Column="1" Height="32" Background="#424242" Foreground="Gray" FontSize="14" Padding="7,7,0,0" Text="{Binding FolderName}" />
+
+                <Button Command="{Binding OpenFolderCommand}" Padding="3" Grid.Column="2" Margin="2,0,0,0" BorderThickness="0" Background="#424242">
                     <Image Source="{StaticResource ThreeDotsVertical}" />
                 </Button>
 

@@ -10,7 +10,9 @@
             
             <!-- Ссылки на кнопки -->
             <ResourceDictionary.MergedDictionaries>
-                
+
+                <ResourceDictionary Source="/MEDIA/ICONS/ArrowLeft.xaml" />
+                <ResourceDictionary Source="/MEDIA/ICONS/ArrowRight.xaml" />
                 <ResourceDictionary Source="MEDIA/ICONS/EarmarkImage.xaml" />
                 <ResourceDictionary Source="MEDIA/ICONS/EarmarkVideo.xaml" />
                 <ResourceDictionary Source="/MEDIA/ICONS/Star1.xaml" />

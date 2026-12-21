@@ -22,6 +22,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Page Remove="MEDIA\ICONS\ArrowLeft.xaml" />
+    <Page Remove="MEDIA\ICONS\ArrowRight.xaml" />
     <Page Remove="MEDIA\ICONS\EarmarkImage.xaml" />
     <Page Remove="MEDIA\ICONS\EarmarkVideo.xaml" />
     <Page Remove="MEDIA\ICONS\Plus.xaml" />
@@ -36,6 +38,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Resource Include="MEDIA\ICONS\ArrowLeft.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Resource>
+    <Resource Include="MEDIA\ICONS\ArrowRight.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Resource>
     <Resource Include="MEDIA\ICONS\ThreeDotsVertical.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>

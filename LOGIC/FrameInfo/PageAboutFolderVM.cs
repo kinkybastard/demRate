@@ -1,19 +1,33 @@
-﻿using CommunityToolkit.Mvvm.Input;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using demRate.MODELS;
 using demRate.WINDOWS;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
+using System.Windows;
 
 namespace demRate.LOGIC.FrameInfo
 {
-    public partial class PageAboutFolderVM
+    public partial class PageAboutFolderVM : ObservableObject
     {
         public ObservableCollection<Tag> TagList { get; } = new ObservableCollection<Tag>();
 
+        private string _folderName = string.Empty;
+        public string FolderName
+        {
+            get => _folderName;
+            set => SetProperty(ref _folderName, value);
+        }
+
         public PageAboutFolderVM()
         {
+            App.Messenger.Register<PageAboutFolderVM, FolderNameMessage, string>(
+                this,
+                "PageFolderContent",
+                (r, m) => r.FolderName = m.Value);
+
             // Загрузка тегов
             List<Tag> tags = LoadTags();
             
