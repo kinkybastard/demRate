@@ -9,19 +9,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="MEDIA\IMAGES\A Vampyre Story.jpg" />
-    <None Remove="MEDIA\IMAGES\Apocalypter.jpg" />
-    <None Remove="MEDIA\IMAGES\Arena Breakeout Infinitie.png" />
-    <None Remove="MEDIA\IMAGES\Barotrauma.jpg" />
-    <None Remove="MEDIA\IMAGES\Beyond Two Souls.png" />
-    <None Remove="MEDIA\IMAGES\Blood West.jpg" />
-    <None Remove="MEDIA\IMAGES\Bloodrayne 1.jpg" />
-    <None Remove="MEDIA\IMAGES\BOMBANANA!.png" />
-    <None Remove="MEDIA\IMAGES\Counter-strike 2.png" />
-    <None Remove="MEDIA\IMAGES\Grand Theft Auto 5.png" />
-  </ItemGroup>
-
-  <ItemGroup>
     <Page Remove="MEDIA\ICONS\ArrowLeft.xaml" />
     <Page Remove="MEDIA\ICONS\ArrowRight.xaml" />
     <Page Remove="MEDIA\ICONS\EarmarkImage.xaml" />
@@ -38,11 +25,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="MEDIA\ICONS\ArrowLeft.xaml">
+    <Resource Include="MEDIA\ICONS\ArrowRight.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Resource>
-    <Resource Include="MEDIA\ICONS\ArrowRight.xaml">
+    <Resource Include="MEDIA\ICONS\ArrowLeft.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Resource>
     <Resource Include="MEDIA\ICONS\ThreeDotsVertical.xaml">
@@ -67,16 +54,6 @@
       <Generator>MSBuild:Compile</Generator>
     </Resource>
     <Resource Include="MEDIA\ICONS\EarmarkImage.xaml" />
-    <Resource Include="MEDIA\IMAGES\A Vampyre Story.jpg" />
-    <Resource Include="MEDIA\IMAGES\Apocalypter.jpg" />
-    <Resource Include="MEDIA\IMAGES\Arena Breakeout Infinitie.png" />
-    <Resource Include="MEDIA\IMAGES\Barotrauma.jpg" />
-    <Resource Include="MEDIA\IMAGES\Beyond Two Souls.png" />
-    <Resource Include="MEDIA\IMAGES\Blood West.jpg" />
-    <Resource Include="MEDIA\IMAGES\Bloodrayne 1.jpg" />
-    <Resource Include="MEDIA\IMAGES\BOMBANANA!.png" />
-    <Resource Include="MEDIA\IMAGES\Counter-strike 2.png" />
-    <Resource Include="MEDIA\IMAGES\Grand Theft Auto 5.png" />
   </ItemGroup>
 
   <ItemGroup>
