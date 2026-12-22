@@ -3,93 +3,73 @@ using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using demRate.MODELS;
 using Microsoft.Win32;
-using System.Text;
+using System.Collections.ObjectModel;
+using System.IO;
 
 namespace demRate.LOGIC.FrameInfo
 {
     public partial class PageFolderContentVM : ObservableObject
     {
-        private readonly List<string> _foldersHistory = new();
-        private int _folderHistoryIndex = 0;
+        private List<CapsuleImage> _capsuleImages = [];
+        public ObservableCollection<CapsuleDirectory> CapsuleDirectories { get; } = [];
+
+        // Количество колонок в UniformGrid
+        [ObservableProperty] private int _columns = 4;
 
         private readonly IMessenger _messenger;
-        public PageFolderContentVM()
-        {
-            _messenger = App.Messenger;
-        }
 
+        bool _isNewFolder = false;
+        string[] _seniorFolderName = [];
+
+        // Название папки
         private string _folderName = string.Empty;
         public string FolderName
         {
-            get => _folderName;
+            get => _folderName.Replace("\\", " \\ ");
             set
             {
                 _messenger.Send(new FolderNameMessage(value), "PageFolderContent");
-
-                // Добавляем к \ пробелы слева и справа
-                if (value.Contains('\\'))
+                CapsuleDirectories.Clear();
+                OnFolderNameChanged(value);
+                
+                if (isNewFolder == false)
                 {
-                    StringBuilder stringBuilder = new();
-                    foreach (char letter in value)
-                    {
-                        if (letter == '\\')
-                        {
-                            stringBuilder.Append(" \\ ");
-                        }
-                        else
-                        {
-                            stringBuilder.Append(letter);
-                        }
-                    }
-
-                    _folderName = stringBuilder.ToString();
-                }
-                else
-                {
-                    _folderName = value;
+                    string[] clone = value.Split('\\');
+                    seniorFolderName = clone;
+                    isNewFolder = true;
                 }
 
-                bool noMatches = true;
-                // Если пользователь сменил папку, сохраняем путь
-                foreach (string folder in _foldersHistory)
-                {
-                    if (folder == value) noMatches = false;
-                }
-
-
-                if (noMatches == true)
-                {
-                    _foldersHistory.Add(value);
-                    _folderHistoryIndex = _foldersHistory.Count - 1;
-                }
-
-                //string test = "";
-                //foreach (string folder in _foldersHistory)
-                //{
-                //    test += folder + _folderHistoryIndex.ToString() + '\n';
-                //}
-
-                //MessageBox.Show(test);
-
+                _folderName = value;
                 OnPropertyChanged(nameof(FolderName));
             }
+        }
+
+        public PageFolderContentVM()
+        {
+            // Загрузка изображений
+            LoadCapsuleImages();
+
+            // Отправка Message в PageAboutFolderVM
+            _messenger = App.Messenger;
         }
 
         [RelayCommand]
         private void OpenFolder()
         {
+            // Создаем окно выбора
             OpenFolderDialog folderDialog = new()
             {
                 Title = "Select folder",
                 Multiselect = false,
             };
 
+            // Показываем окно выбора
             bool? result = folderDialog.ShowDialog();
 
             if (result == true)
             {
-                string folderName = folderDialog.FolderName;
-                _foldersHistory.Clear();
+                // Очищаем историю и сохраняем выбранную папку
+                _isNewFolder = false;
                 FolderName = folderDialog.FolderName;
             }
         }
@@ -97,20 +77,14 @@ namespace demRate.LOGIC.FrameInfo
         [RelayCommand]
         private void NavigateBack()
         {
-            string[] folderNameSeparated = FolderName.Split('\\');
-
-            if (folderNameSeparated.Count() != 1)
+            // Делим на элементы
+            string[] folderName = FolderName.Split(" \\ ");
+            
+            if (folderName.Length != 1)
             {
-                string[] newFolderNameSeparated = new string[folderNameSeparated.Length - 1];
-
-                for (int i = 0; i < folderNameSeparated.Length - 1; i++)
-                {
-                    newFolderNameSeparated[i] = folderNameSeparated[i].Trim();
-                }
-
-                string newFolder = String.Join('\\', newFolderNameSeparated);
-
-                _folderHistoryIndex += 1;
+                // Убираем последний элемент
+                string[] withoutLast = folderName.Take(folderName.Length - 1).ToArray();
+                string newFolder = String.Join('\\', withoutLast);
 
                 FolderName = newFolder;
             }
@@ -119,10 +93,71 @@ namespace demRate.LOGIC.FrameInfo
         [RelayCommand]
         private void NavigateForward()
         {
-            if (_folderHistoryIndex > 0)
+            // Делим на элементы
+            string[] folderName = FolderName.Split(" \\ ");
+
+            if (folderName.Length < _seniorFolderName.Length)
             {
-                _folderHistoryIndex -= 1;
-                FolderName = _foldersHistory[_folderHistoryIndex];
+                // Создаем новый путь + добавляем следующий элемент из _seniorFolderName
+                string[] withLast = new string[folderName.Length + 1];
+                Array.Copy(folderName, withLast, folderName.Length);
+                withLast[folderName.Length] = _seniorFolderName[folderName.Length];
+
+                string newFolder = String.Join('\\', withLast);
+
+                FolderName= newFolder;
+            }
+        }
+
+        [RelayCommand]
+        private void OpenDirectory(string path)
+        {
+            _isNewFolder = false;
+            FolderName = path;
+        }
+
+        private void LoadCapsuleImages()
+        {
+            string imagesPath = "C:\\Users\\invincible\\source\\repos\\demRate\\MEDIA\\IMAGES\\";
+
+            // Проходимся по каждому изображению в папке
+            foreach (string path in Directory.GetFiles(imagesPath))
+            {
+                FileInfo fileInfo = new(path);
+
+                // Убираем название расширения
+                string fileName = Path.GetFileNameWithoutExtension(fileInfo.Name);
+                string pathName = fileInfo.FullName;
+
+                CapsuleImage capsuleImage = new()
+                {
+                    Name = fileName,
+                    ImagePath = pathName,
+                };
+
+                _capsuleImages.Add(capsuleImage);
+            }
+        }
+
+        private void OnFolderNameChanged(string currentFolderName)
+        {
+            // Проходимся по каждому подкаталогу
+            foreach (string subDirectoryPath in Directory.GetDirectories(currentFolderName))
+            {
+                DirectoryInfo directory = new(subDirectoryPath);
+
+                CapsuleImage? capsuleImage = _capsuleImages.FirstOrDefault(c => c.Name == directory.Name);
+
+                if (capsuleImage != null)
+                {
+                    CapsuleDirectory capsuleDirectory = new()
+                    {
+                        Path = subDirectoryPath,
+                        CapsuleImage = capsuleImage
+                    };
+
+                    CapsuleDirectories.Add(capsuleDirectory);
+                }
             }
         }
     }

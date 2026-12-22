@@ -14,7 +14,7 @@
       Title="Page_SizeChanged">
 
     <Grid>
-
+        
         <!-- Разметка -->
         <Grid.RowDefinitions>
             <!-- Отступ сверху 12, сниху 26, высота поиска 25 -->
@@ -132,41 +132,27 @@
             </ScrollViewer.Resources>
 
             <!-- Папки -->
-            <!-- <Viewbox  MinWidth="190" MaxWidth="280" MinHeight="285" MaxHeight="420"> -->
+            <ItemsControl ItemsSource="{Binding CapsuleDirectories}" >
+                
+                <ItemsControl.ItemsPanel >
+                    <ItemsPanelTemplate >
+                        <UniformGrid Columns="{Binding Columns}" VerticalAlignment="Top" HorizontalAlignment="Left" />
+                    </ItemsPanelTemplate >
+                </ItemsControl.ItemsPanel >
 
-            <UniformGrid Name="UGD_Images" Margin="0,0,0,0" Columns="4" VerticalAlignment="Top" HorizontalAlignment="Left">
+                <ItemsControl.ItemTemplate >
+                    <DataTemplate >
+                        <Viewbox MinWidth="190" MaxWidth="390" MinHeight="285" MaxHeight="585" >
 
-                <Viewbox  MinWidth="190" MaxWidth="390" MinHeight="285" MaxHeight="585">
-                    <Button  Margin="0,0,20,20" BorderThickness="0" Background="Transparent" Width="190" Height="285">
-                        <Image Source="/MEDIA/IMAGES/A Vampyre Story.jpg" Stretch="Fill" />
-                    </Button>
-                </Viewbox>
+                            <Button Margin="0,0,20,20" BorderThickness="0" Background="Transparent" Width="190" Height="285" Command="{Binding DataContext.OpenDirectoryCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding Path}">
+                                <Image Source="{Binding CapsuleImage.ImagePath}" Stretch="Fill" />
+                            </Button>
 
-                <Viewbox  MinWidth="190" MaxWidth="390" MinHeight="285" MaxHeight="585">
-                    <Button  Margin="0,0,20,20" BorderThickness="0" Background="Transparent" Width="190" Height="285">
-                        <Image Source="/MEDIA/IMAGES/Apocalypter.jpg" Stretch="Fill" />
-                    </Button>
-                </Viewbox>
-
-                <Viewbox  MinWidth="190" MaxWidth="390" MinHeight="285" MaxHeight="585">
-                    <Button  Margin="0,0,20,20" BorderThickness="0" Background="Transparent" Width="190" Height="285">
-                        <Image Source="/MEDIA/IMAGES/Arena Breakeout Infinitie.png" Stretch="Fill" />
-                    </Button>
-                </Viewbox>
-
-                <Viewbox  MinWidth="190" MaxWidth="390" MinHeight="285" MaxHeight="585">
-                    <Button  Margin="0,0,20,20" BorderThickness="0" Background="Transparent" Width="190" Height="285">
-                        <Image Source="/MEDIA/IMAGES/Barotrauma.jpg" Stretch="Fill" />
-                    </Button>
-                </Viewbox>
-
-                <Viewbox  MinWidth="190" MaxWidth="390" MinHeight="285" MaxHeight="585">
-                    <Button  Margin="0,0,20,20" BorderThickness="0" Background="Transparent" Width="190" Height="285">
-                        <Image Source="/MEDIA/IMAGES/Beyond Two Souls.png" Stretch="Fill" />
-                    </Button>
-                </Viewbox>
-
-            </UniformGrid>
+                        </Viewbox>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+                
+            </ItemsControl>
         </ScrollViewer>
 
     </Grid>

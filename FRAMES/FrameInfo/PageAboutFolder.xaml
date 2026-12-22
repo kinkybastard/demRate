@@ -61,10 +61,9 @@
                         <Image Source="{StaticResource EarmarkImage}" Width="32" Height="32" />
                         <TextBlock Margin="10,0,0,0" VerticalAlignment="Center" FontSize="14" Foreground="#FFFFFF">
                         
-                            <Run Text="128 images" />
+                            <Run Text="{Binding ImagesCount}" />
                             <Run Text=" | " />
-                            <Run Text="423" />
-                            <Run Text="MB" />
+                            <Run Text="{Binding ImagesWeight}" />
 
                         </TextBlock>
 
@@ -76,12 +75,9 @@
                         <Image Source="{StaticResource EarmarkVideo}" Width="32" Height="32" />
                         <TextBlock Margin="10,0,0,0" VerticalAlignment="Center" FontSize="14" Foreground="#FFFFFF" >
                             
-                            <Run Text="47 videos" />
+                            <Run Text="{Binding VideosCount}" />
                             <Run Text=" | " />
-                            <Run Text="2.9" />
-                            <Run Text="GB" />
-                            <Run Text=" | " />
-                            <Run Text="2 hours" />
+                            <Run Text="{Binding VideosWeight}" />
 
                         </TextBlock>
 

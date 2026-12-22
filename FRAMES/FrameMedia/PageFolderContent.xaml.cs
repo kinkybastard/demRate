@@ -1,5 +1,6 @@
 ﻿using demRate.LOGIC.FrameInfo;
 using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace demRate.FRAMES.FrameMedia
 {
@@ -12,6 +13,28 @@ namespace demRate.FRAMES.FrameMedia
             InitializeComponent();
 
             DataContext = pageFolderContentVM;
+            PreviewMouseDown += OnPreviewMouseDown;
+        }
+
+        private void OnPreviewMouseDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.XButton1 == MouseButtonState.Pressed)
+            {
+                if (DataContext is PageFolderContentVM vm && vm.NavigateBackCommand.CanExecute(null))
+                {
+                    vm.NavigateBackCommand.Execute(null);
+                    e.Handled = true;
+                }
+
+            }
+            else if (e.XButton2 == MouseButtonState.Pressed)
+            {
+                if (DataContext is PageFolderContentVM vm && vm.NavigateForwardCommand.CanExecute(null))
+                {
+                    vm.NavigateForwardCommand.Execute(null);
+                    e.Handled = true;
+                }
+            }
         }
 
         private void Page_SizeChanged(object sender, System.Windows.SizeChangedEventArgs e)
@@ -25,11 +48,12 @@ namespace demRate.FRAMES.FrameMedia
             // Если влезает в 5 колонок
             if (content >= 5 * oneColumn)
             {
-                UGD_Images.Columns = 5;
+                // Можно добавить максимальное количество колонок для пользователя
+                pageFolderContentVM.Columns = 5;
             }
             else
             {
-                UGD_Images.Columns = 4;
+                pageFolderContentVM.Columns = 4;
             }
         }
     }
