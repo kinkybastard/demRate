@@ -2,7 +2,7 @@
 {
     public class CapsuleImage
     {
-        public string Name { get; init; } = "";
-        public string ImagePath { get; init; } = "";
+        public string Name { get; set; } = "";
+        public string ImagePath { get; set; } = "";
     }
 }
