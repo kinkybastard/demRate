@@ -14,7 +14,7 @@
       Title="Page_SizeChanged">
 
     <Grid>
-        
+
         <!-- Разметка -->
         <Grid.RowDefinitions>
             <!-- Отступ сверху 12, сниху 26, высота поиска 25 -->
@@ -50,7 +50,7 @@
                     </Button>
 
                 </Grid>
-                
+
                 <!--<TextBox Grid.Column="0" Cursor="Arrow" Height="32" FontSize="14" FontWeight="SemiBold" IsReadOnly="True" Focusable="False" VerticalContentAlignment="Center" Background="#424242" Foreground="Gray" BorderThickness="0" Padding="4,0,0,0" Text="D: \ GeForce Media \ BloodRayne 2" />-->
                 <TextBlock Grid.Column="1" Height="32" Background="#424242" Foreground="Gray" FontSize="14" Padding="7,7,0,0" Text="{Binding FolderName}" />
 
@@ -131,29 +131,77 @@
                 </Style>
             </ScrollViewer.Resources>
 
-            <!-- Папки -->
-            <ItemsControl ItemsSource="{Binding CapsuleDirectories}" >
-                
-                <ItemsControl.ItemsPanel >
-                    <ItemsPanelTemplate >
-                        <UniformGrid Columns="{Binding Columns}" VerticalAlignment="Top" HorizontalAlignment="Left" />
-                    </ItemsPanelTemplate >
-                </ItemsControl.ItemsPanel >
+            <!-- Папки и файлы -->
+            <StackPanel Orientation="Vertical">
 
-                <ItemsControl.ItemTemplate >
-                    <DataTemplate >
-                        <Viewbox MinWidth="190" MaxWidth="390" MinHeight="285" MaxHeight="585" >
+                <!-- Папки -->
+                <ItemsControl ItemsSource="{Binding CapsuleDirectories}" >
 
-                            <Button Margin="0,0,20,20" BorderThickness="0" Background="Transparent" Width="190" Height="285" Command="{Binding DataContext.OpenDirectoryCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding Path}">
-                                <Image Source="{Binding CapsuleImage.ImagePath}" Stretch="Fill" />
-                            </Button>
+                    <ItemsControl.ItemsPanel >
+                        <ItemsPanelTemplate >
+                            <UniformGrid Columns="{Binding Columns}" VerticalAlignment="Top" HorizontalAlignment="Left" />
+                        </ItemsPanelTemplate >
+                    </ItemsControl.ItemsPanel >
 
-                        </Viewbox>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-                
-            </ItemsControl>
+                    <ItemsControl.ItemTemplate >
+                        <DataTemplate >
+                            <Viewbox MinWidth="190" MaxWidth="390" MinHeight="285" MaxHeight="585" >
+
+                                <Grid>
+
+                                    <Button Margin="0,0,20,20" BorderThickness="0" Background="Transparent"
+                                            Width="190" Height="285"
+                                            Command="{Binding DataContext.OpenDirectoryCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding Path}">
+                                        <Grid>
+                                            <Image Source="{Binding CapsuleImage.ImagePath}" Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                            <TextBlock Text="{Binding FolderDisplayName}" IsHitTestVisible="False"
+                                                       VerticalAlignment="Bottom"
+                                                       TextAlignment="Center"
+                                                   
+                                                       Margin="-0.5"
+                                                   
+                                                       FontSize="12" Foreground="White" TextWrapping="Wrap"
+                                                       Background="#B9000000" Padding="5"
+                                                       Opacity="{Binding IsDefaultImage}" />
+                                        </Grid>
+                                    </Button>
+                                </Grid>
+
+                            </Viewbox>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Файлы -->
+                <ItemsControl ItemsSource="{Binding CapsuleFiles}" >
+
+                    <ItemsControl.ItemsPanel >
+                        <ItemsPanelTemplate >
+                            <UniformGrid Columns="{Binding FilesColumns}" VerticalAlignment="Top" HorizontalAlignment="Left" />
+                        </ItemsPanelTemplate >
+                    </ItemsControl.ItemsPanel >
+
+                    <ItemsControl.ItemTemplate >
+                        <DataTemplate>
+
+                            <Viewbox Margin="0,0,20,20">
+                                <StackPanel>
+
+                                    <Button BorderThickness="0" Background="Transparent">
+                                        <Image Source="{Binding Path}" Width="170" Height="85" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                    </Button>
+
+                                    <TextBlock Margin="0,5,0,0" Height="39" Width="170" Text="{Binding Name}" TextWrapping="Wrap" TextAlignment="Center" Foreground="White" FontSize="14"/>
+
+                                </StackPanel>
+                            </Viewbox>
+
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+            
         </ScrollViewer>
-
     </Grid>
 </Page>

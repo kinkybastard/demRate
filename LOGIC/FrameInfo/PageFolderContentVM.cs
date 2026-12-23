@@ -12,9 +12,11 @@ namespace demRate.LOGIC.FrameInfo
     {
         private List<CapsuleImage> _capsuleImages = [];
         public ObservableCollection<CapsuleDirectory> CapsuleDirectories { get; } = [];
+        public ObservableCollection<CapsuleFile> CapsuleFiles { get; } = [];
 
         // Количество колонок в UniformGrid
         [ObservableProperty] private int _columns = 4;
+        [ObservableProperty] private int _filesColumns = 5;
 
         private readonly IMessenger _messenger;
 
@@ -30,13 +32,14 @@ namespace demRate.LOGIC.FrameInfo
             {
                 _messenger.Send(new FolderNameMessage(value), "PageFolderContent");
                 CapsuleDirectories.Clear();
+                CapsuleFiles.Clear();
                 OnFolderNameChanged(value);
                 
-                if (isNewFolder == false)
+                if (_isNewFolder == false)
                 {
                     string[] clone = value.Split('\\');
-                    seniorFolderName = clone;
-                    isNewFolder = true;
+                    _seniorFolderName = clone;
+                    _isNewFolder = true;
                 }
 
                 _folderName = value;
@@ -77,35 +80,21 @@ namespace demRate.LOGIC.FrameInfo
         [RelayCommand]
         private void NavigateBack()
         {
-            // Делим на элементы
-            string[] folderName = FolderName.Split(" \\ ");
-            
-            if (folderName.Length != 1)
-            {
-                // Убираем последний элемент
-                string[] withoutLast = folderName.Take(folderName.Length - 1).ToArray();
-                string newFolder = String.Join('\\', withoutLast);
-
-                FolderName = newFolder;
-            }
+            string? parent = Path.GetDirectoryName(_folderName);
+            if (parent != null)
+                FolderName = parent;
         }
 
         [RelayCommand]
         private void NavigateForward()
         {
-            // Делим на элементы
-            string[] folderName = FolderName.Split(" \\ ");
+            string[] current = _folderName.Split('\\', StringSplitOptions.RemoveEmptyEntries);
+            string[] senior = _seniorFolderName;
 
-            if (folderName.Length < _seniorFolderName.Length)
+            if (current.Length < senior.Length)
             {
-                // Создаем новый путь + добавляем следующий элемент из _seniorFolderName
-                string[] withLast = new string[folderName.Length + 1];
-                Array.Copy(folderName, withLast, folderName.Length);
-                withLast[folderName.Length] = _seniorFolderName[folderName.Length];
-
-                string newFolder = String.Join('\\', withLast);
-
-                FolderName= newFolder;
+                string next = senior[current.Length];
+                FolderName = Path.Combine(_folderName, next);
             }
         }
 
@@ -158,6 +147,30 @@ namespace demRate.LOGIC.FrameInfo
 
                     CapsuleDirectories.Add(capsuleDirectory);
                 }
+                else
+                {
+                    CapsuleDirectory capsuleDirectory = new()
+                    {
+                        Path = subDirectoryPath,
+                        CapsuleImage = { Name = "defaultImage", ImagePath = "C:\\Users\\invincible\\Desktop\\_defaultImage.jpg" }
+                    };
+
+                    CapsuleDirectories.Add(capsuleDirectory);
+                }
+            }
+
+            // Проходимся по каждому файлу
+            foreach (string filePath in Directory.GetFiles(currentFolderName))
+            {
+                FileInfo fileInfo = new(filePath);
+
+                CapsuleFile capsuleFile = new()
+                {
+                    Name = fileInfo.Name,
+                    Path = filePath,
+                };
+
+                CapsuleFiles.Add(capsuleFile);
             }
         }
     }

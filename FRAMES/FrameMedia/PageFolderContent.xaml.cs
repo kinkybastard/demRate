@@ -46,14 +46,17 @@ namespace demRate.FRAMES.FrameMedia
             double oneColumn = 190 + 25;
 
             // Если влезает в 5 колонок
+            // FilesColumns увеличивается вместе с Columns
             if (content >= 5 * oneColumn)
             {
                 // Можно добавить максимальное количество колонок для пользователя
                 pageFolderContentVM.Columns = 5;
+                pageFolderContentVM.FilesColumns = 6;
             }
             else
             {
                 pageFolderContentVM.Columns = 4;
+                pageFolderContentVM.FilesColumns = 5;
             }
         }
     }
