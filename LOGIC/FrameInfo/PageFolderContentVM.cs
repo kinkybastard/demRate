@@ -4,7 +4,9 @@ using CommunityToolkit.Mvvm.Messaging;
 using demRate.MODELS;
 using Microsoft.Win32;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.IO;
+using System.Windows;
 
 namespace demRate.LOGIC.FrameInfo
 {
@@ -103,6 +105,12 @@ namespace demRate.LOGIC.FrameInfo
         {
             _isNewFolder = false;
             FolderName = path;
+        }
+
+        [RelayCommand]
+        private void OpenFile(string path)
+        {
+            _messenger.Send(new FileNameMessage(path), "PageFolderContent");
         }
 
         private void LoadCapsuleImages()

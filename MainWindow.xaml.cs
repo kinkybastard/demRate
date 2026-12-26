@@ -1,10 +1,12 @@
-﻿using System.Windows;
+﻿using CommunityToolkit.Mvvm.Messaging;
+using demRate.FRAMES.FrameInfo;
+using demRate.FRAMES.FrameMedia;
+using demRate.LOGIC.FrameInfo;
+using demRate.MODELS;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-
-using demRate.FRAMES.FrameInfo;
-using demRate.FRAMES.FrameMedia;
 
 namespace demRate
 {
@@ -12,32 +14,50 @@ namespace demRate
     {
         private readonly PageAboutFolder pageAboutFolder = new();
         private readonly PageFolderContent pageFolderContent = new();
+        private readonly PageVideoViewer pageVideoViewer = new();
+
+        private string _fileName = string.Empty;
+        public string FileName
+        {
+            get => _fileName;
+            set
+            {
+                _fileName = value;
+                OnFileNameChanged(value);
+            }
+        }
 
         public MainWindow()
         {
             InitializeComponent();
 
-            LeftMenu.Navigate(pageAboutFolder);
-            RightMenu.Navigate(pageFolderContent);
+            // Принимаем название выбранного пользователем файла
+            App.Messenger.Register<MainWindow, FileNameMessage, string>(this, "PageFolderContent", (r, m) => r.FileName = m.Value);
+
+            // Принимаем сообщение о выходе из PageVideoViewer
+            App.Messenger.Register<MainWindow, ReturnToPageFolderContent>(this, (r, m) => r.BackToFolderContent());
+
+            LeftMenu.Content = pageAboutFolder;
+            RightMenu.Content = pageFolderContent;
 
             // Отслеживание изменения ширины всего окна
-            this.SizeChanged += OnWindowSizeChanged;
+            SizeChanged += OnWindowSizeChanged;
+        }
 
-            // Изменение иконки MaxMin при изменении окна
-            void OnWindowSizeChanged(object sender, SizeChangedEventArgs e)
+        // Изменение иконки MaxMin при изменении окна
+        private void OnWindowSizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            if (e.WidthChanged)
             {
-                if (e.WidthChanged)
+                if (this.WindowState == WindowState.Maximized)
                 {
-                    if (this.WindowState == WindowState.Maximized)
-                    {
-                        BOR_App.BorderThickness = new Thickness(7.5);
-                        LAB_MaxMin.Content = "❐";
-                    }
-                    else
-                    {
-                        BOR_App.BorderThickness = new Thickness(0.7);  // лучше 0.7
-                        LAB_MaxMin.Content = "☐";
-                    }
+                    BOR_App.BorderThickness = new Thickness(7.5);
+                    LAB_MaxMin.Content = "❐";
+                }
+                else
+                {
+                    BOR_App.BorderThickness = new Thickness(0.7);  // лучше 0.7
+                    LAB_MaxMin.Content = "☐";
                 }
             }
         }
@@ -83,5 +103,48 @@ namespace demRate
             border.Opacity = 1;
         }
 
+        // Назначение кнопок мыши XButton1 и XButton2
+        private void Window_PreviewMouseDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.XButton1 != MouseButtonState.Pressed && e.XButton2 != MouseButtonState.Pressed)
+                return;
+
+            if (RightMenu.Content is PageFolderContent folderPage && folderPage.DataContext is PageFolderContentVM folderVM)
+            {
+                if (e.XButton1 == MouseButtonState.Pressed)
+                {
+                    folderVM.NavigateBackCommand.Execute(null);
+                }
+                else
+                {
+                    folderVM.NavigateForwardCommand.Execute(null);
+                }
+            }
+            else if (RightMenu.Content is PageVideoViewer)
+            {
+                if (e.XButton1 == MouseButtonState.Pressed)
+                {
+                    BackToFolderContent();
+                }
+            }
+        }
+
+        // Открытие окна воспроизведения
+        private void OnFileNameChanged(string value)
+        {
+            if (RightMenu.Content is PageVideoViewer) return;
+
+            pageVideoViewer.SetVideoPath(value);
+            RightMenu.Content = pageVideoViewer;
+        }
+
+        // Возврат в окно просмотра содержимого папок (PageFolderContent)
+        private void BackToFolderContent()
+        {
+            if (RightMenu.Content is PageFolderContent) return;
+
+            pageVideoViewer.StopVideo();
+            RightMenu.Content = pageFolderContent;
+        }
     }
 }

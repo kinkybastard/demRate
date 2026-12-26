@@ -1,4 +1,4 @@
-﻿<Page x:Class="demRate.FRAMES.FrameMedia.PageFolderContent"
+﻿<UserControl x:Class="demRate.FRAMES.FrameMedia.PageFolderContent"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
@@ -9,9 +9,7 @@
       d:DesignHeight="633.04"
       d:DesignWidth="866.2"
       
-      SizeChanged="Page_SizeChanged"
-      
-      Title="Page_SizeChanged">
+      SizeChanged="Page_SizeChanged">
 
     <Grid>
 
@@ -188,7 +186,7 @@
                             <Viewbox Margin="0,0,20,20">
                                 <StackPanel>
 
-                                    <Button BorderThickness="0" Background="Transparent">
+                                    <Button BorderThickness="0" Background="Transparent" Command="{Binding DataContext.OpenFileCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding Path}">
                                         <Image Source="{Binding Path}" Width="170" Height="85" RenderOptions.BitmapScalingMode="HighQuality"/>
                                     </Button>
 
@@ -204,4 +202,4 @@
             
         </ScrollViewer>
     </Grid>
-</Page>
+</UserControl>

@@ -1,106 +1,106 @@
-﻿<Window x:Class="demRate.MainWindow"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d"
+﻿    <Window x:Class="demRate.MainWindow"
+            xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+            xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+            mc:Ignorable="d"
         
-        Height="768" 
-        Width="1366"
+            Height="768" 
+            Width="1366"
         
-        MinHeight="768" 
-        MinWidth="1366"
+            MinHeight="768" 
+            MinWidth="1366"
        
-        Background="#222222"
+            Background="#222222"
         
-        WindowStartupLocation="CenterScreen">
+            WindowStartupLocation="CenterScreen" PreviewMouseDown="Window_PreviewMouseDown">
 
-    <!--WindowStyle="None"-->
-    <!--Background="Transparent"-->
-    <!--AllowsTransparency="True"-->
+        <!--WindowStyle="None"-->
+        <!--Background="Transparent"-->
+        <!--AllowsTransparency="True"-->
 
-    <WindowChrome.WindowChrome >
-        <WindowChrome UseAeroCaptionButtons="False" />
-    </WindowChrome.WindowChrome>
+        <WindowChrome.WindowChrome >
+            <WindowChrome UseAeroCaptionButtons="False" />
+        </WindowChrome.WindowChrome>
 
-    <!-- Граница приложения -->
-    <Border CornerRadius="6" Name="BOR_App" BorderBrush ="LightPink" >
+        <!-- Граница приложения -->
+        <Border CornerRadius="6" Name="BOR_App" BorderBrush ="LightPink" >
 
-        <!-- Главный контейнер приложения -->
-        <Grid>
+            <!-- Главный контейнер приложения -->
+            <Grid>
 
-            <!-- Распальцовка -->
-            <Grid.RowDefinitions>
-                <RowDefinition Height="29"/>
-                <RowDefinition Height="*"/>
-            </Grid.RowDefinitions>
-            <Grid.ColumnDefinitions>
-                <!--<ColumnDefinition Width="30*"/>-->
-                <ColumnDefinition Width="409.8"/>
-                <ColumnDefinition Width="70*"/>
-            </Grid.ColumnDefinitions>
+                <!-- Распальцовка -->
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="29"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <!--<ColumnDefinition Width="30*"/>-->
+                    <ColumnDefinition Width="409.8"/>
+                    <ColumnDefinition Width="70*"/>
+                </Grid.ColumnDefinitions>
 
-            <!-- Граница панели управления -->
-            <Border CornerRadius="7,7,0,0" Name="BOR_AppName" Margin="0.3" 
-                    Background="#2C2C2C"  Grid.Row="0" Grid.ColumnSpan="2" Height="29" VerticalAlignment="Top">
+                <!-- Граница панели управления -->
+                <Border CornerRadius="7,7,0,0" Name="BOR_AppName" Margin="0.3" 
+                        Background="#2C2C2C"  Grid.Row="0" Grid.ColumnSpan="2" Height="29" VerticalAlignment="Top">
 
-                <!-- Контейнер панели управления -->
-                <DockPanel>
+                    <!-- Контейнер панели управления -->
+                    <DockPanel>
 
-                    <!-- Кнопки -->
-                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" 
-                                Width="150" Height="29" 
-                                WindowChrome.IsHitTestVisibleInChrome="True" FlowDirection="RightToLeft" 
-                                VerticalAlignment="Top" HorizontalAlignment="Right" >
+                        <!-- Кнопки -->
+                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" 
+                                    Width="150" Height="29" 
+                                    WindowChrome.IsHitTestVisibleInChrome="True" FlowDirection="RightToLeft" 
+                                    VerticalAlignment="Top" HorizontalAlignment="Right" >
 
-                        <Border CornerRadius="4,0,0,0" Name="BUT_Close"
-                                Width="47" Height="29"
-                                MouseLeave="MouseLeave_Header"  MouseEnter="MouseEnter_Header" MouseLeftButtonDown="MouseLeftButtonDown_Close" >
+                            <Border CornerRadius="4,0,0,0" Name="BUT_Close"
+                                    Width="47" Height="29"
+                                    MouseLeave="MouseLeave_Header"  MouseEnter="MouseEnter_Header" MouseLeftButtonDown="MouseLeftButtonDown_Close" >
 
-                            <Label Content="✕" HorizontalAlignment="Center" Margin="0,1,0,0"  FontSize="14" FontFamily="Arial" Foreground="White" />
+                                <Label Content="✕" HorizontalAlignment="Center" Margin="0,1,0,0"  FontSize="14" FontFamily="Arial" Foreground="White" />
 
-                        </Border>
+                            </Border>
 
-                        <Border Width="47" Height="29" 
-                                MouseLeave="MouseLeave_Header"  MouseEnter="MouseEnter_Header" MouseLeftButtonDown="MouseLeftButtonDown_Maximize" >
+                            <Border Width="47" Height="29" 
+                                    MouseLeave="MouseLeave_Header"  MouseEnter="MouseEnter_Header" MouseLeftButtonDown="MouseLeftButtonDown_Maximize" >
 
-                            <Label Name="LAB_MaxMin" Content="&#9744;" HorizontalAlignment="Center" Margin="0,-1,0,0"  FontSize="14" Foreground="White" />
+                                <Label Name="LAB_MaxMin" Content="&#9744;" HorizontalAlignment="Center" Margin="0,-1,0,0"  FontSize="14" Foreground="White" />
 
-                        </Border>
+                            </Border>
 
-                        <Border Width="47" Height="29" 
-                                MouseLeave="MouseLeave_Header"  MouseEnter="MouseEnter_Header" MouseLeftButtonDown="MouseLeftButtonDown_Minimize" >
+                            <Border Width="47" Height="29" 
+                                    MouseLeave="MouseLeave_Header"  MouseEnter="MouseEnter_Header" MouseLeftButtonDown="MouseLeftButtonDown_Minimize" >
 
-                            <Label Content="&#8211;" HorizontalAlignment="Center" Margin="0,-4,0,0"  FontSize="16" Foreground="White" />
+                                <Label Content="&#8211;" HorizontalAlignment="Center" Margin="0,-4,0,0"  FontSize="16" Foreground="White" />
 
-                        </Border>
+                            </Border>
 
-                    </StackPanel>
+                        </StackPanel>
 
-                    <!-- Название приложения -->
-                    <Label Content="demRate"
-                           HorizontalAlignment="Left" FontSize="16" FontWeight="Bold" 
-                           Foreground="LightPink" Margin="5,0,0,0" Opacity="0.6"/>
+                        <!-- Название приложения -->
+                        <Label Content="demRate"
+                               HorizontalAlignment="Left" FontSize="16" FontWeight="Bold" 
+                               Foreground="LightPink" Margin="5,0,0,0" Opacity="0.6"/>
 
-                </DockPanel>
+                    </DockPanel>
 
-            </Border>
+                </Border>
 
-            <!-- Граница левого меню -->
-            <Border Grid.Row="1" Grid.Column="0" Margin="45"
-                    Background="#2C2C2C">
+                <!-- Граница левого меню -->
+                <Border Grid.Row="1" Grid.Column="0" Margin="45"
+                        Background="#2C2C2C">
 
-                <Frame Name="LeftMenu" NavigationUIVisibility="Hidden" />
+                    <UserControl Name="LeftMenu" />
 
-            </Border>   
+                </Border>   
 
-            <!-- Граница правого меню -->
-            <Border Grid.Row="1" Grid.Column="1" Margin="45"
-                    Background="#2C2C2C">
+                <!-- Граница правого меню -->
+                <Border Grid.Row="1" Grid.Column="1" Margin="45"
+                        Background="#2C2C2C">
 
-                <Frame Name="RightMenu" NavigationUIVisibility="Hidden" />
+                    <UserControl Name="RightMenu" />
 
-            </Border>
-        </Grid>
-    </Border>
-</Window>
+                </Border>
+            </Grid>
+        </Border>
+    </Window>

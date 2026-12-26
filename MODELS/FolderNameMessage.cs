@@ -5,4 +5,11 @@ namespace demRate.MODELS
     {
         public FolderNameMessage(string value) : base(value) { }
     }
+
+    public class FileNameMessage : ValueChangedMessage<string>
+    {
+        public FileNameMessage(string value) : base(value) { }
+    }
+
+    public class ReturnToPageFolderContent;
 }

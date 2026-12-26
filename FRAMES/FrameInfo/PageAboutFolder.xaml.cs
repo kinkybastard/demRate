@@ -4,9 +4,8 @@ using System.Windows.Input;
 
 namespace demRate.FRAMES.FrameInfo
 {
-    public partial class PageAboutFolder : Page
+    public partial class PageAboutFolder : UserControl
     {
-
         private readonly PageAboutFolderVM pageAboutFolderVM = new();
 
         public PageAboutFolder()
