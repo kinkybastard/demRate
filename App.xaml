@@ -13,13 +13,18 @@
 
                 <ResourceDictionary Source="/MEDIA/ICONS/ArrowLeft.xaml" />
                 <ResourceDictionary Source="/MEDIA/ICONS/ArrowRight.xaml" />
+                <ResourceDictionary Source="/MEDIA/ICONS/Chevron.xaml" />
                 <ResourceDictionary Source="MEDIA/ICONS/EarmarkImage.xaml" />
                 <ResourceDictionary Source="MEDIA/ICONS/EarmarkVideo.xaml" />
+                <ResourceDictionary Source="MEDIA/ICONS/Exit.xaml" />
+                <ResourceDictionary Source="MEDIA/ICONS/Fullscreen.xaml" />
                 <ResourceDictionary Source="/MEDIA/ICONS/Star1.xaml" />
                 <ResourceDictionary Source="/MEDIA/ICONS/Star2.xaml" />
                 <ResourceDictionary Source="/MEDIA/ICONS/Star3.xaml" />
                 <ResourceDictionary Source="/MEDIA/ICONS/Plus.xaml" />
                 <ResourceDictionary Source="/MEDIA/ICONS/ThreeDotsVertical.xaml" />
+                <ResourceDictionary Source="/MEDIA/ICONS/Volume.xaml" />
+                <ResourceDictionary Source="/MEDIA/ICONS/VolumeMuted.xaml" />
                 <ResourceDictionary Source="/MEDIA/TextBoxPlaceHolder.xaml" />
 
             </ResourceDictionary.MergedDictionaries>
@@ -65,6 +70,59 @@
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
                         
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- Переопределение стиля Slider -->
+            <Style TargetType="Slider">
+                <Setter Property="Template">
+                    <Setter.Value> 
+                        <ControlTemplate TargetType="Slider">
+                            <Grid>
+                                <!-- Полоса прокрутки -->
+                                <Border Height="8"
+                                        Background="#222222"
+                                        CornerRadius="4"
+                                        SnapsToDevicePixels="True" />
+
+                                <!-- Фон до ползунка -->
+                                <Track x:Name="PART_Track" IsDirectionReversed="False">
+                                    <Track.DecreaseRepeatButton>
+                                        <RepeatButton Opacity="1">
+                                            <RepeatButton.Template>
+                                                <ControlTemplate TargetType="RepeatButton">
+                                                    <Border Background="LightPink" Height="8" CornerRadius="4,0,0,4" />
+                                                </ControlTemplate>
+                                            </RepeatButton.Template>
+                                        </RepeatButton>
+                                    </Track.DecreaseRepeatButton>
+
+                                    <!-- Ползунок -->
+                                    <Track.Thumb>
+                                        <Thumb>
+                                            <Thumb.Template>
+                                                <ControlTemplate TargetType="Thumb">
+                                                    <Grid>
+                                                        <Ellipse Width="18" Height="18"
+                                                                 Fill="White"
+                                                                 Stroke="LightGray"
+                                                                 StrokeThickness="1"
+                                                                 VerticalAlignment="Top"
+                                                                 Margin="-8,0,0,0"/>
+                                                    </Grid>
+                                                </ControlTemplate>
+                                            </Thumb.Template>
+                                        </Thumb>
+                                    </Track.Thumb>
+
+                                    <!-- Фон после ползунка -->
+                                    <Track.IncreaseRepeatButton>
+                                        <RepeatButton Opacity="0" Background="Transparent" />
+                                    </Track.IncreaseRepeatButton>
+                                </Track>
+                            </Grid>
+                        </ControlTemplate>
                     </Setter.Value>
                 </Setter>
             </Style>

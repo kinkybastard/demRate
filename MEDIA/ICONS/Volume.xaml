@@ -1,0 +1,18 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <DrawingImage x:Key="Volume">
+
+        <DrawingImage.Drawing>
+
+            <DrawingGroup ClipGeometry="M0,0 V16 H16 V0 H0 Z">
+
+                <GeometryDrawing Brush="#FFFFFF" Geometry="F1 M16,16z M0,0z M9,4A0.5,0.5,0,0,0,8.188,3.61L5.825,5.5 3.5,5.5A0.5,0.5,0,0,0,3,6L3,10A0.5,0.5,0,0,0,3.5,10.5L5.825,10.5 8.188,12.39A0.5,0.5,0,0,0,9,12z M6.312,6.39L8,5.04 8,10.96 6.312,9.61A0.5,0.5,0,0,0,6,9.5L4,9.5 4,6.5 6,6.5A0.5,0.5,0,0,0,6.312,6.39 M12.025,8A4.5,4.5,0,0,1,10.707,11.182L10,10.475A3.5,3.5,0,0,0,11.025,8A3.5,3.5,0,0,0,10,5.525L10.707,4.818A4.5,4.5,0,0,1,12.025,8" />
+
+            </DrawingGroup>
+
+        </DrawingImage.Drawing>
+
+    </DrawingImage>
+
+</ResourceDictionary>

@@ -11,13 +11,18 @@
   <ItemGroup>
     <Page Remove="MEDIA\ICONS\ArrowLeft.xaml" />
     <Page Remove="MEDIA\ICONS\ArrowRight.xaml" />
+    <Page Remove="MEDIA\ICONS\Chevron.xaml" />
     <Page Remove="MEDIA\ICONS\EarmarkImage.xaml" />
     <Page Remove="MEDIA\ICONS\EarmarkVideo.xaml" />
+    <Page Remove="MEDIA\ICONS\Exit.xaml" />
+    <Page Remove="MEDIA\ICONS\Fullscreen.xaml" />
     <Page Remove="MEDIA\ICONS\Plus.xaml" />
     <Page Remove="MEDIA\ICONS\Star1.xaml" />
     <Page Remove="MEDIA\ICONS\Star2.xaml" />
     <Page Remove="MEDIA\ICONS\Star3.xaml" />
     <Page Remove="MEDIA\ICONS\ThreeDotsVertical.xaml" />
+    <Page Remove="MEDIA\ICONS\Volume.xaml" />
+    <Page Remove="MEDIA\ICONS\VolumeMuted.xaml" />
   </ItemGroup>
 
   <ItemGroup>
@@ -27,6 +32,25 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Resource Include="MEDIA\ICONS\VolumeMuted.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Resource>
+    <Resource Include="MEDIA\ICONS\Exit.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Resource>
+    <Resource Include="MEDIA\ICONS\Volume.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Resource>
+    <Resource Include="MEDIA\ICONS\Fullscreen.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Resource>
+    <Resource Include="MEDIA\ICONS\Chevron.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Resource>
     <Resource Include="MEDIA\ICONS\ArrowRight.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>

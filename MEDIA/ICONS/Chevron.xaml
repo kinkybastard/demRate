@@ -1,0 +1,19 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <DrawingImage x:Key="Chevron">
+
+        <DrawingImage.Drawing>
+
+            <DrawingGroup ClipGeometry="M0,0 V16 H16 V0 H0 Z">
+                
+                <GeometryDrawing Brush="White" Geometry="F0 M16,16z M0,0z M8.354,1.646A0.5,0.5,0,0,1,8.354,2.354L2.707,8 8.354,13.646A0.5,0.5,0,0,1,7.646,14.354L1.646,8.354A0.5,0.5,0,0,1,1.646,7.646L7.646,1.646A0.5,0.5,0,0,1,8.354,1.646" />
+                <GeometryDrawing Brush="White" Geometry="F0 M16,16z M0,0z M12.354,1.646A0.5,0.5,0,0,1,12.354,2.354L6.707,8 12.354,13.646A0.5,0.5,0,0,1,11.646,14.354L5.646,8.354A0.5,0.5,0,0,1,5.646,7.646L11.646,1.646A0.5,0.5,0,0,1,12.354,1.646" />
+            </DrawingGroup>
+            
+
+        </DrawingImage.Drawing>
+
+    </DrawingImage>
+
+</ResourceDictionary>

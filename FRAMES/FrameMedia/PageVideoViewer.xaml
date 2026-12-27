@@ -11,23 +11,67 @@
       d:DesignWidth="866.2"
       Loaded="Page_Loaded">
 
-    <Grid Margin="25,12,25,12">
+    <Grid >
 
         <Grid.RowDefinitions>
-            <RowDefinition Height="40" />
             <RowDefinition Height="*" />
-            <RowDefinition Height="40" />
+            <RowDefinition Height="52" />
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" Background="#424242" >
-            <Button Content="⇐" Width="100" HorizontalAlignment="Left" FontSize="28" Command="{Binding ReturnBackCommand}"/>
-        </Border>
+        <vlc:VideoView Grid.Row="0" Name="VideoView" Margin="0,0,0,0" Background="Black" />
 
-        <vlc:VideoView Grid.Row="1" Name="VideoView" Background="Black" >
+        <Grid Grid.Row="1" Background="#323232">
 
-        </vlc:VideoView>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="52"/>
+                <ColumnDefinition Width="52"/>
+                <ColumnDefinition Width="52"/>
+                <ColumnDefinition Width="52"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="52"/>
+                <ColumnDefinition Width="200"/>
+                <ColumnDefinition Width="52"/>
+            </Grid.ColumnDefinitions>
 
-        <Border Grid.Row="2" Background="#424242" IsHitTestVisible="False"/>
+            <Button ClipToBounds="True" Grid.Column="0" Padding="10" Background="#424242" BorderThickness="0" Command="{Binding PlayStopCommand}">
+                <Image Source="{Binding PlayPauseIcon}" />
+            </Button>
+
+            <Button ClipToBounds="True" Grid.Column="1" Padding="13" Background="#424242" Margin="1,0,0,0" BorderThickness="0" PreviewMouseDown="LeftChevron_MouseDown">
+                <Image Source="{StaticResource Chevron}" />
+            </Button>
+
+            <Button ClipToBounds="True" Grid.Column="2" Padding="13" Background="#424242" Margin="1,0,0,0" BorderThickness="0" PreviewMouseDown="RightChevron_MouseDown">
+                <Image Source="{StaticResource Chevron}" RenderTransformOrigin="0.5,0.5" >
+                        
+                    <Image.RenderTransform>
+                        <TransformGroup>
+                                
+                            <RotateTransform Angle="180"/>
+                                
+                        </TransformGroup>
+                    </Image.RenderTransform>
+                        
+                </Image>
+            </Button>
+
+            <Button ClipToBounds="True" Grid.Column="3" Padding="13" Background="#424242" Margin="1,0,0,0" BorderThickness="0" Command="{Binding ToggleFullscreenCommand}">
+                <Image Source="{StaticResource Fullscreen}" />
+            </Button>
+
+            <Slider Name="SliderDuration" Grid.Column="4" Margin="20,0,20,0" VerticalAlignment="Center" Minimum="0" Maximum="1" />
+
+            <Button ClipToBounds="True" Grid.Column="5" Padding="8" Background="#424242" BorderThickness="0" Command="{Binding MuteVolumeCommand}">
+                <Image Source="{Binding VolumeOnMuteIcon}" />
+            </Button>
+
+            <Slider Name="SliderVolume" Grid.Column="6" Margin="20,0,20,0" VerticalAlignment="Center" Minimum="0" Maximum="100"/>
+
+            <Button ClipToBounds="True" Grid.Column="7" Padding="8" Background="#424242" BorderThickness="0">
+                <Image Source="{StaticResource Exit}" />
+            </Button>
+
+        </Grid>
 
     </Grid>
     
