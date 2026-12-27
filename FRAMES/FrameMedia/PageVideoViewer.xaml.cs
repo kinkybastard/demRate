@@ -1,4 +1,6 @@
-﻿using demRate.LOGIC.FrameMedia;
+﻿using CommunityToolkit.Mvvm.Messaging;
+using demRate.LOGIC.FrameMedia;
+using demRate.MODELS;
 using LibVLCSharp.Shared;
 using LibVLCSharp.WPF;
 using System.Diagnostics;
@@ -14,7 +16,7 @@ namespace demRate.FRAMES.FrameMedia
     public partial class PageVideoViewer : UserControl
     {
         private readonly PageVideoViewerVM pageVideoViewerVM = new();
-
+        private readonly IMessenger _messenger;
         public LibVLC _libVLC { get; }
         public MediaPlayer _mediaPlayer { get; }
         private string _videoPath = string.Empty;
@@ -30,6 +32,8 @@ namespace demRate.FRAMES.FrameMedia
         public PageVideoViewer()
         {
             InitializeComponent();
+            
+            _messenger = App.Messenger;
 
             DataContext = pageVideoViewerVM;
 
@@ -52,7 +56,27 @@ namespace demRate.FRAMES.FrameMedia
 
             // Действия при загрузке страницы
             Loaded += Page_Loaded;
+
+
         }
+
+        private double _currentFps;
+
+        private void Media_ParsedChanged(object? sender, MediaParsedChangedEventArgs e)
+        {
+            var vt = _mediaPlayer?.Media?.Tracks.FirstOrDefault(t => t.TrackType == TrackType.Video);
+
+            if (vt == null) return;
+
+            double fps;
+            if (vt.Value.Data.Video.FrameRateDen > 0)
+                fps = vt.Value.Data.Video.FrameRateNum / vt.Value.Data.Video.FrameRateDen; 
+            else
+                fps = 30;
+
+            _currentFps = fps;
+        }
+
 
         //
         // Ползунки громкости
@@ -122,6 +146,19 @@ namespace demRate.FRAMES.FrameMedia
             });
         }
 
+
+
+        private void PlayCurrentVideo()
+        {
+            _mediaPlayer.Media?.Dispose();
+            var media = new Media(_libVLC, new Uri(VideoPath));
+            media.ParsedChanged += Media_ParsedChanged;
+            _mediaPlayer.Media = media;
+            _mediaPlayer.Play();
+        }
+
+
+
         // Реакция на изменение свойств в PageVideoViewerVM
         private int _savedVolume = 0;
         private bool _ignoreVolumeSync;
@@ -150,6 +187,8 @@ namespace demRate.FRAMES.FrameMedia
                         _mediaPlayer.Stop();
                         _mediaPlayer.Media?.Dispose();
                         _mediaPlayer.Media = new Media(_libVLC, new Uri(VideoPath));
+
+
                     }
                     _mediaPlayer.Play();
                 }
@@ -214,7 +253,7 @@ namespace demRate.FRAMES.FrameMedia
             _fsWindow.Show();
         }
 
-        private void ExitFullscreen()
+        public void ExitFullscreen()
         {
             if (_fsWindow == null) return;
 
@@ -228,7 +267,6 @@ namespace demRate.FRAMES.FrameMedia
 
         private void Page_Loaded(object sender, RoutedEventArgs e)
         {
-
             // Назначение методов на ползунок в SliderDuration
             Track? trackDuration = SliderDuration.Template.FindName("PART_Track", SliderDuration) as Track;
 
@@ -252,26 +290,68 @@ namespace demRate.FRAMES.FrameMedia
                 VideoView.MediaPlayer = _mediaPlayer;
 
                 _mediaPlayer.Play(new Media(_libVLC, new Uri(VideoPath)));
+                PlayCurrentVideo();
             }
         }
 
-
         private void LeftChevron_MouseDown(object sender, MouseButtonEventArgs e)
-        {
+        {   
+            // Перемотать на 1 кадр назад
+            if (e.ChangedButton == MouseButton.Left)
+            {
+                _mediaPlayer.SetPause(true);
 
+                double fps = _currentFps;
+                if (fps <= 0) fps = 30;
+
+                double durationSec = _mediaPlayer.Length / 1000.0;
+                if (durationSec <= 0) return;
+
+                double frameStep = 1.0 / fps / durationSec;
+
+                SliderDuration.Value = Math.Max(0.0, SliderDuration.Value - frameStep);
+
+                _mediaPlayer.Position = (float)SliderDuration.Value;
+                pageVideoViewerVM.IsPlaying = false;
+
+                e.Handled = true;
+            }
         }
 
         private void RightChevron_MouseDown(object sender, MouseButtonEventArgs e)
         {
             if (e.ChangedButton == MouseButton.Left)
             {
+                // Перемотать на 1 кадр вперед
+                if (e.ChangedButton != MouseButton.Left) return;
+
                 _mediaPlayer.SetPause(true);
-                //pageVideoViewerVM.IsPlaying = true;
-                _mediaPlayer.NextFrame();
+
+                double fps = _currentFps;
+                if (fps <= 0) fps = 30;
+
+                double durationSec = _mediaPlayer.Length / 1000.0;
+                if (durationSec <= 0) return;
+
+                double frameStep = 1.0 / fps / durationSec;
+
+                SliderDuration.Value = Math.Min(1.0, SliderDuration.Value + frameStep);
+
+                _mediaPlayer.Position = (float)SliderDuration.Value;
                 pageVideoViewerVM.IsPlaying = false;
 
                 e.Handled = true;
             }
+        }
+
+        private void VideViewerExit_Click(object sender, RoutedEventArgs e)
+        {
+            ExitFullscreen();
+
+            _mediaPlayer.Stop();
+            _mediaPlayer.Media?.Dispose();
+
+            _messenger.Send(new ReturnToPageFolderContent());
         }
     }
 }

@@ -144,6 +144,10 @@ namespace demRate
             if (RightMenu.Content is PageFolderContent) return;
 
             pageVideoViewer.StopVideo();
+            pageVideoViewer._mediaPlayer.Stop();
+            pageVideoViewer._mediaPlayer.Media?.Dispose();
+            pageVideoViewer.ExitFullscreen();
+
             RightMenu.Content = pageFolderContent;
         }
     }

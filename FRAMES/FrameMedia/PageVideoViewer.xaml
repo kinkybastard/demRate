@@ -67,7 +67,7 @@
 
             <Slider Name="SliderVolume" Grid.Column="6" Margin="20,0,20,0" VerticalAlignment="Center" Minimum="0" Maximum="100"/>
 
-            <Button ClipToBounds="True" Grid.Column="7" Padding="8" Background="#424242" BorderThickness="0">
+            <Button ClipToBounds="True" Grid.Column="7" Padding="8" Background="#424242" BorderThickness="0" Click="VideViewerExit_Click">
                 <Image Source="{StaticResource Exit}" />
             </Button>
 

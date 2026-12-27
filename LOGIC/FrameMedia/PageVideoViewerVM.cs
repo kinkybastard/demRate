@@ -105,11 +105,5 @@ namespace demRate.LOGIC.FrameMedia
         {
             VolumeOnMuteIcon = newValue ? _volumeMuteIcon : _volumeOnIcon;
         }
-
-        [RelayCommand]
-        private void ReturnBack()
-        {
-            _messenger.Send(new ReturnToPageFolderContent());
-        }
     }
 }
