@@ -9,16 +9,17 @@
       
       d:DesignHeight="633.04"
       d:DesignWidth="866.2"
-      Loaded="Page_Loaded">
+      Loaded="Page_Loaded"
+             KeyDown="UserControl_KeyDown">
 
-    <Grid >
+    <Grid>
 
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
             <RowDefinition Height="52" />
         </Grid.RowDefinitions>
 
-        <vlc:VideoView Grid.Row="0" Name="VideoView" Margin="0,0,0,0" Background="Black" />
+        <vlc:VideoView Grid.Column="0" Name="VideoView" Margin="0,0,0,0" Background="Black" />
 
         <Grid Grid.Row="1" Background="#323232">
 
@@ -28,6 +29,7 @@
                 <ColumnDefinition Width="52"/>
                 <ColumnDefinition Width="52"/>
                 <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="80"/>
                 <ColumnDefinition Width="52"/>
                 <ColumnDefinition Width="200"/>
                 <ColumnDefinition Width="52"/>
@@ -59,15 +61,27 @@
                 <Image Source="{StaticResource Fullscreen}" />
             </Button>
 
-            <Slider Name="SliderDuration" Grid.Column="4" Margin="20,0,20,0" VerticalAlignment="Center" Minimum="0" Maximum="1" />
+            <Slider Name="SliderDuration" Grid.Column="4" Margin="20,0,0,0" VerticalAlignment="Center" Minimum="0" Maximum="1" />
 
-            <Button ClipToBounds="True" Grid.Column="5" Padding="8" Background="#424242" BorderThickness="0" Command="{Binding MuteVolumeCommand}">
+            <StackPanel Grid.Column="5" Orientation="Vertical" VerticalAlignment="Center">
+                <TextBlock TextAlignment="Center" HorizontalAlignment="Center" Foreground="#A1A1A1">
+                    <Run Text="[ " />
+                    <Run Text="{Binding CurrentPathIndex}" />
+                    <Run Text="/" />
+                    <Run Text="{Binding TotalVideosCount}" />
+                    <Run Text=" ]" />
+                </TextBlock>
+
+                <TextBlock Margin="0,3,0,0" Text="{Binding RemainingTime}" TextAlignment="Center" HorizontalAlignment="Center" Foreground="#A1A1A1"/>
+            </StackPanel>
+            
+            <Button ClipToBounds="True" Grid.Column="6" Padding="8" Background="#424242" BorderThickness="0" Command="{Binding MuteVolumeCommand}">
                 <Image Source="{Binding VolumeOnMuteIcon}" />
             </Button>
 
-            <Slider Name="SliderVolume" Grid.Column="6" Margin="20,0,20,0" VerticalAlignment="Center" Minimum="0" Maximum="100"/>
+            <Slider Name="SliderVolume" Grid.Column="7" Margin="20,0,20,0" VerticalAlignment="Center" Minimum="0" Maximum="100"/>
 
-            <Button ClipToBounds="True" Grid.Column="7" Padding="8" Background="#424242" BorderThickness="0" Click="VideViewerExit_Click">
+            <Button ClipToBounds="True" Grid.Column="8" Padding="8" Background="#424242" BorderThickness="0" Click="VideViewerExit_Click">
                 <Image Source="{StaticResource Exit}" />
             </Button>
 
