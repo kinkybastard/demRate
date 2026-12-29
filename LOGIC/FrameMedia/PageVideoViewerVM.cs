@@ -35,6 +35,9 @@ namespace demRate.LOGIC.FrameMedia
         });
 
         [ObservableProperty]
+        private string _videoPath;
+
+        [ObservableProperty]
         private bool _isPlaying = true;
 
         [ObservableProperty]
@@ -48,6 +51,15 @@ namespace demRate.LOGIC.FrameMedia
 
         [ObservableProperty]
         private DrawingImage _volumeOnMuteIcon;
+
+        [ObservableProperty]
+        private int _currentPathIndex;
+
+        [ObservableProperty]
+        private int _totalVideosCount;
+
+        [ObservableProperty]
+        private string _remainingTime;
 
 
         public PageVideoViewerVM()
@@ -104,6 +116,11 @@ namespace demRate.LOGIC.FrameMedia
         partial void OnIsMutedChanged(bool oldValue, bool newValue)
         {
             VolumeOnMuteIcon = newValue ? _volumeMuteIcon : _volumeOnIcon;
+        }
+
+        partial void OnVideoPathChanged(string value) 
+        { 
+            _messenger.Send(new FileNameMessage(value), "PageAboutFile"); 
         }
     }
 }

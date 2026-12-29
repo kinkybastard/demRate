@@ -6,15 +6,40 @@ using Microsoft.Win32;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
+using System.Reflection;
+using System.Security.Cryptography;
+using System.Text.Json;
 using System.Windows;
+using System.Windows.Media.Imaging;
 
 namespace demRate.LOGIC.FrameInfo
 {
     public partial class PageFolderContentVM : ObservableObject
     {
         private List<CapsuleImage> _capsuleImages = [];
+
         public ObservableCollection<CapsuleDirectory> CapsuleDirectories { get; } = [];
-        public ObservableCollection<CapsuleFile> CapsuleFiles { get; } = [];
+
+        [ObservableProperty]
+        public ObservableCollection<CapsuleFile> _capsuleFiles = [];
+        public List<CapsuleFile> CapsuleFilesOriginal { get; set; } = [];
+        public List<CapsuleFile> CapsuleFilesFiltered { get; set; } = [];
+
+        private static readonly HashSet<string> ImagesExtensions =
+        [
+            ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp"
+        ];
+
+        private static readonly HashSet<string> VideosExtensions =
+        [
+            ".mp4", ".mkv", ".avi", ".mov", ".webm", ".flv", ".wmv", ".mpg", ".mpeg", ".ts"
+
+        ];
+
+        private static readonly HashSet<string> AudioExtensions =
+        [
+            ".mp3", ".flac", ".aac", ".ac3", ".m4a", ".ogg", ".opus", ".wav", ".wma"
+        ];
 
         // Количество колонок в UniformGrid
         [ObservableProperty] private int _columns = 4;
@@ -49,6 +74,145 @@ namespace demRate.LOGIC.FrameInfo
             }
         }
 
+        [ObservableProperty]
+        private int?[] _filterStars;
+
+        [ObservableProperty]
+        private HashSet<string> _filterTags;
+
+        private void ApplyFilters()
+        {
+            // Загружаем медиа с оценкой/тегами
+            ReadRatedVideos();
+
+            // Здесь найденные медиа с оценкой/тегами
+            List<RatedMediaFile> mediaFiles = [];
+
+            bool starsAllNull = FilterStars != null
+                                && FilterStars[0] is null
+                                && FilterStars[1] is null
+                                && FilterStars[2] is null
+                                && FilterStars[3] is null;
+
+            // Не используем фильтрацию, если нет фильтров
+            if ((FilterStars == null || starsAllNull) && (FilterTags?.Count == 0 || FilterTags == null)) { CapsuleFiles = new ObservableCollection<CapsuleFile>(CapsuleFilesOriginal); return; }
+
+            // Получаем список файлов в выбранной папке
+            foreach (string filePath in Directory.GetFiles(_folderName))
+            {
+                FileInfo fileInfo = new FileInfo(filePath);
+
+                // Пропускаем файл, если он не поддерживается
+                if (!ImagesExtensions.Contains(fileInfo.Extension.ToLowerInvariant()) && !VideosExtensions.Contains(fileInfo.Extension.ToLowerInvariant()) && !AudioExtensions.Contains(fileInfo.Extension.ToLowerInvariant()))
+                {
+                    continue;
+                }
+
+                // Создаем HASH код для каждого файла
+                using var stream = File.OpenRead(filePath);
+                using var hash = SHA256.Create();
+                byte[] bytes = hash.ComputeHash(stream);
+                string stringBytes = Convert.ToHexStringLower(bytes);
+
+                // Сравниваем файлы в папке и загруженное медиа
+                RatedMediaFile? mediaFile = RatedMedia.FirstOrDefault(m => m.Id == stringBytes);
+
+                if (mediaFile != null)
+                {
+                    mediaFiles.Add(mediaFile);
+                }
+            }
+
+            // Здесь найденные медиа с оценкой/тегами
+            List<RatedMediaFile> ratedMediaFiles = [];
+
+            // Находим файлы с оценкой/тегом
+            foreach (RatedMediaFile ratedMediaFile in mediaFiles)
+            {
+                bool filterStarInMediaFiles = false;
+                bool filterTagInMediaFiles = false;
+
+                // Если оценка файла совпадает с фильтром
+                if (FilterStars != null)
+                {
+                    if (ratedMediaFile.Rate == FilterStars[0] || ratedMediaFile.Rate == FilterStars[1] || ratedMediaFile.Rate == FilterStars[2] || ratedMediaFile.Rate == FilterStars[3])
+                    {
+                        filterStarInMediaFiles = true;
+                    }
+                }
+
+                // Если тег совпадает с фильтром
+                foreach (Tag tag in ratedMediaFile.TagList)
+                {
+                    if (FilterTags == null) { break; }
+
+                    filterTagInMediaFiles = FilterTags.Contains(tag.Name);
+
+                    if (filterTagInMediaFiles) { break; }
+                }
+
+                // То сохраняем медиафайл
+                if (filterStarInMediaFiles || filterTagInMediaFiles)
+                {
+                    ratedMediaFiles.Add(ratedMediaFile);
+                }
+            }
+
+            // Сохраняем файлы с оценкой/тегом в коллекцию
+            CapsuleFiles.Clear();
+
+            foreach (RatedMediaFile file in ratedMediaFiles)
+            {
+                FileInfo fileInfo = new(file.FullPath);
+
+                if (ImagesExtensions.Contains(fileInfo.Extension.ToLowerInvariant()))
+                {
+                    CapsuleFile capsuleImage = new()
+                    {
+                        Name = fileInfo.Name,
+                        Path = file.FullPath,
+                    };
+
+                    CapsuleFiles.Add(capsuleImage);
+                }
+
+                if (VideosExtensions.Contains(fileInfo.Extension.ToLowerInvariant()))
+                {
+                    BitmapImage bitmapImage = CreateVideoPreview(fileInfo.FullName);
+
+                    CapsuleFile capsuleVideo = new()
+                    {
+                        Name = fileInfo.Name,
+                        Path = file.FullPath,
+                        VideoPreview = bitmapImage
+                    };
+
+                    CapsuleFiles.Add(capsuleVideo);
+                }
+
+                if (AudioExtensions.Contains(fileInfo.Extension.ToLowerInvariant()))
+                {
+                    CapsuleFile capsuleAudio = new()
+                    {
+                        Name = fileInfo.Name,
+                        Path = file.FullPath,
+                    };
+
+                    CapsuleFiles.Add(capsuleAudio);
+                }
+            }
+        }
+
+        partial void OnFilterTagsChanged(HashSet<string> value)
+        {
+            ApplyFilters();
+        }
+
+        partial void OnFilterStarsChanged(int?[] value)
+        {
+            ApplyFilters();
+        }
+
         public PageFolderContentVM()
         {
             // Загрузка изображений
@@ -56,6 +220,10 @@ namespace demRate.LOGIC.FrameInfo
 
             // Отправка Message в PageAboutFolderVM
             _messenger = App.Messenger;
+
+            // Получение фильтров из PageAboutFolderVM
+            App.Messenger.Register<PageFolderContentVM, FilterStarsMessage>(this, (r, m) => r.FilterStars = m.Value);
+            App.Messenger.Register<PageFolderContentVM, FilterTagsMessage>(this, (r, m) => r.FilterTags = m.Value);
         }
 
         [RelayCommand]
@@ -110,6 +278,45 @@ namespace demRate.LOGIC.FrameInfo
         [RelayCommand]
         private void OpenFile(string path)
         {
+            FileInfo fileInfo = new(path);
+            List<string> pathsList = [];
+
+            // Отправляем в окно воспроизведения
+            // Список фотографий
+            if (ImagesExtensions.Contains(fileInfo.Extension.ToLowerInvariant()))
+            {
+                foreach (CapsuleFile file in CapsuleFiles)
+                {
+                    if (ImagesExtensions.Contains(Path.GetExtension(file.Path).ToLowerInvariant()))
+                    {
+                        pathsList.Add(file.Path);
+                    }
+                }
+            }
+            // Список видео
+            if (VideosExtensions.Contains(fileInfo.Extension.ToLowerInvariant()))
+            {
+                foreach (CapsuleFile file in CapsuleFiles)
+                {;
+                    if (VideosExtensions.Contains(Path.GetExtension(file.Path).ToLowerInvariant()))
+                    {
+                        pathsList.Add(file.Path);
+                    }
+                }
+            }
+            // Список аудио
+            if (AudioExtensions.Contains(fileInfo.Extension.ToLowerInvariant()))
+            {
+                foreach (CapsuleFile file in CapsuleFiles)
+                {
+                    if (AudioExtensions.Contains(Path.GetExtension(file.Path).ToLowerInvariant()))
+                    {
+                        pathsList.Add(file.Path);
+                    }
+                }
+            }
+
+            _messenger.Send(new PathsListMessage(pathsList), "PageFolderContent");
             _messenger.Send(new FileNameMessage(path), "PageFolderContent");
         }
 
@@ -134,6 +341,33 @@ namespace demRate.LOGIC.FrameInfo
 
                 _capsuleImages.Add(capsuleImage);
             }
+        }
+
+        List<RatedMediaFile> RatedMedia;
+        private void ReadRatedVideos()
+        {
+            string filePath = "ratedVideos.json";
+
+            if (!File.Exists(filePath) || new FileInfo(filePath).Length == 0)
+            {
+                File.WriteAllText(filePath, "");
+                RatedMedia = [];
+                return;
+            }
+
+            List<RatedMediaFile> result = new();
+
+            foreach (string line in File.ReadLines(filePath))
+            {
+                if (string.IsNullOrWhiteSpace(line))
+                    continue;
+
+                RatedMediaFile? item = JsonSerializer.Deserialize<RatedMediaFile>(line);
+                if (item is not null)
+                    result.Add(item);
+            }
+
+            RatedMedia = result;
         }
 
         private void OnFolderNameChanged(string currentFolderName)
@@ -172,14 +406,83 @@ namespace demRate.LOGIC.FrameInfo
             {
                 FileInfo fileInfo = new(filePath);
 
-                CapsuleFile capsuleFile = new()
+                if (!ImagesExtensions.Contains(fileInfo.Extension.ToLowerInvariant()) && !VideosExtensions.Contains(fileInfo.Extension.ToLowerInvariant()) && !AudioExtensions.Contains(fileInfo.Extension.ToLowerInvariant()))
                 {
-                    Name = fileInfo.Name,
-                    Path = filePath,
-                };
+                    continue;
+                }
 
-                CapsuleFiles.Add(capsuleFile);
+                if (ImagesExtensions.Contains(fileInfo.Extension.ToLowerInvariant()))
+                {
+                    CapsuleFile capsuleImage = new()
+                    {
+                        Name = fileInfo.Name,
+                        Path = filePath,
+                    };
+
+                    CapsuleFiles.Add(capsuleImage);
+                }
+
+                if (VideosExtensions.Contains(fileInfo.Extension.ToLowerInvariant()))
+                {
+                    BitmapImage bitmapImage = CreateVideoPreview(fileInfo.FullName);
+
+                    CapsuleFile capsuleVideo = new()
+                    {
+                        Name = fileInfo.Name,
+                        Path = filePath,
+                        VideoPreview = bitmapImage
+                    };
+
+                    CapsuleFiles.Add(capsuleVideo);
+                }
+
+                if (AudioExtensions.Contains(fileInfo.Extension.ToLowerInvariant()))
+                {
+                    CapsuleFile capsuleAudio= new()
+                    {
+                        Name = fileInfo.Name,
+                        Path = filePath
+                    };
+
+                    CapsuleFiles.Add(capsuleAudio);
+                }
             }
+
+            CapsuleFilesOriginal = [.. CapsuleFiles];
         }
+
+        private static BitmapImage CreateVideoPreview(string filePath)
+        {
+            //string appDir = AppDomain.CurrentDomain.BaseDirectory;
+            //string ffmpeg = Path.Combine(appDir, "ffmpeg.exe");
+            string ffmpeg = "ffmpeg.exe";
+
+            ProcessStartInfo psi = new(ffmpeg)
+            {
+                Arguments = $"-y -ss 00:00:05 -i \"{filePath}\" -vf scale=320:-1 -f image2pipe -vcodec mjpeg -q:v 7 -frames:v 1 -",
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+            };
+
+            using Process p = Process.Start(psi);
+            using MemoryStream ms = new();
+            p.StandardOutput.BaseStream.CopyTo(ms);
+            p.WaitForExit();
+
+            ms.Position = 0;
+
+            BitmapImage bmp = new();
+            bmp.BeginInit();
+            bmp.CacheOption = BitmapCacheOption.OnLoad;
+            bmp.StreamSource = ms;
+            bmp.DecodePixelWidth = 320;
+            bmp.EndInit();
+            bmp.Freeze();
+
+            return bmp;
+        }
+
     }
 }

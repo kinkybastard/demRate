@@ -1,7 +1,10 @@
-﻿namespace demRate.MODELS
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+
+namespace demRate.MODELS
 {
-    public class Tag
+    public partial class Tag : ObservableObject
     {
+        [ObservableProperty] private bool _isSelected;
         private string _name = string.Empty;
 
         public string Name 

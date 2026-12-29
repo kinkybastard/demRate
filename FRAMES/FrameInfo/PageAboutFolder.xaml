@@ -101,22 +101,26 @@
                 <StackPanel Orientation="Horizontal" Margin="3,20,0,0" >
 
                     <!-- 1 звезда -->
-                    <Button Background="#424242" Width="45" Height="45" Padding="6" BorderThickness="0" >
+                    <ToggleButton Background="#424242" Width="45" Height="45" Padding="6" BorderThickness="0"
+                                  IsChecked="{Binding Star1IsChecked, Mode=TwoWay}" Command="{Binding ToggleStarCommand}" CommandParameter="1">
                         <Image Source="{StaticResource Star1}" />
-                    </Button>
+                    </ToggleButton>
 
                     <!-- 2 звезды -->
-                    <Button Background="#424242" Width="45" Height="45" Padding="6" BorderThickness="0" Margin="6,0,0,0" >
+                    <ToggleButton Background="#424242" Width="45" Height="45" Padding="6" BorderThickness="0" Margin="6,0,0,0"
+                                  IsChecked="{Binding Star2IsChecked, Mode=TwoWay}" Command="{Binding ToggleStarCommand}" CommandParameter="2">
                         <Image Source="{StaticResource Star2}"/>
-                    </Button>
+                    </ToggleButton>
 
                     <!-- 3 звезды -->
-                    <Button Background="#424242" Width="45" Height="45" Padding="6" BorderThickness="0" Margin="6,0,0,0" >
+                    <ToggleButton Background="#424242" Width="45" Height="45" Padding="6" BorderThickness="0" Margin="6,0,0,0"
+                                  IsChecked="{Binding Star3IsChecked, Mode=TwoWay}" Command="{Binding ToggleStarCommand}" CommandParameter="3">
                         <Image Source="{StaticResource Star3}"/>
-                    </Button>
+                    </ToggleButton>
 
                     <!-- Без оценки -->
-                    <Button Background="#424242" Width="113.8" Height="45" Padding="6" BorderThickness="0" Margin="6,0,0,0" Foreground="#FFFFFF" Content="Unrated" FontSize="20" />
+                    <ToggleButton Background="#424242" Width="113.8" Height="45" Padding="6" BorderThickness="0" Margin="6,0,0,0" Foreground="#FFFFFF" Content="Unrated" FontSize="20"
+                                  IsChecked="{Binding Star0IsChecked, Mode=TwoWay}" Command="{Binding ToggleStarCommand}" CommandParameter="0" />
 
                 </StackPanel>
 
@@ -227,9 +231,9 @@
                             <DataTemplate>
 
                                 <!-- Способ представления -->
-                                <Button Height="29" Padding="11,0,11,0" FontSize="16" Margin="0,7,7,0"
-                                        Foreground="White" Background="#424242" BorderThickness="0"
-                                        Content="{Binding Name}"/>
+                                <ToggleButton Height="29" Padding="11,0,11,0" FontSize="16" Margin="0,7,7,0"
+                                              Foreground="White" Background="#424242" BorderThickness="0" BorderBrush="Pink"
+                                              Content="{Binding Name}" Command="{Binding DataContext.ToggleTagCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding Name}"/>
 
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>

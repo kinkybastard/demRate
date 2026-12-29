@@ -6,9 +6,7 @@ namespace demRate.FRAMES.FrameInfo
 {
     public partial class PageAboutFolder : UserControl
     {
-        private readonly PageAboutFolderVM pageAboutFolderVM = new();
-
-        public PageAboutFolder()
+        public PageAboutFolder(PageAboutFolderVM pageAboutFolderVM)
         {
             InitializeComponent();
 

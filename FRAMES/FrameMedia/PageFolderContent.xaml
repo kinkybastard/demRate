@@ -4,12 +4,61 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:local="clr-namespace:demRate.FRAMES.FrameMedia"
+      xmlns:selector="clr-namespace:demRate.MODELS"
       mc:Ignorable="d" 
       
       d:DesignHeight="633.04"
       d:DesignWidth="866.2"
       
       SizeChanged="Page_SizeChanged">
+
+
+
+
+    <UserControl.Resources>
+        <!-- Шаблон для видео -->
+        <DataTemplate x:Key="VideoCapsuleTemplate">
+            <Viewbox Margin="0,0,20,20">
+                <StackPanel>
+                    <Button BorderThickness="0" Background="Transparent"
+                        Command="{Binding DataContext.OpenFileCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                        CommandParameter="{Binding Path}">
+                        <Image Source="{Binding VideoPreview}" Width="170" Height="85"
+                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                    </Button>
+                    <TextBlock Margin="0,5,0,0" Height="39" Width="170"
+                           Text="{Binding Name}" TextWrapping="Wrap" TextAlignment="Center"
+                           Foreground="White" FontSize="14"/>
+                </StackPanel>
+            </Viewbox>
+        </DataTemplate>
+
+        <!-- Шаблон для фото -->
+        <DataTemplate x:Key="ImageCapsuleTemplate">
+            <Viewbox Margin="0,0,20,20">
+                <StackPanel>
+                    <Button BorderThickness="0" Background="Transparent"
+                        Command="{Binding DataContext.OpenFileCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                        CommandParameter="{Binding Path}">
+                        <Image Source="{Binding Path}" Width="170" Height="85"
+                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                    </Button>
+                    <TextBlock Margin="0,5,0,0" Height="39" Width="170"
+                           Text="{Binding Name}" TextWrapping="Wrap" TextAlignment="Center"
+                           Foreground="White" FontSize="14"/>
+                </StackPanel>
+            </Viewbox>
+        </DataTemplate>
+
+        <!-- Селектор -->
+        <selector:CapsuleTemplateSelector x:Key="CapsuleTemplate"
+                                   VideoTemplate="{StaticResource VideoCapsuleTemplate}"
+                                   ImageTemplate="{StaticResource ImageCapsuleTemplate}"/>
+    </UserControl.Resources>
+
+
+
+
 
     <Grid>
 
@@ -172,7 +221,7 @@
                 </ItemsControl>
 
                 <!-- Файлы -->
-                <ItemsControl ItemsSource="{Binding CapsuleFiles}" >
+                <ItemsControl ItemsSource="{Binding CapsuleFiles}" ItemTemplateSelector="{StaticResource CapsuleTemplate}">
 
                     <ItemsControl.ItemsPanel >
                         <ItemsPanelTemplate >
@@ -180,23 +229,7 @@
                         </ItemsPanelTemplate >
                     </ItemsControl.ItemsPanel >
 
-                    <ItemsControl.ItemTemplate >
-                        <DataTemplate>
 
-                            <Viewbox Margin="0,0,20,20">
-                                <StackPanel>
-
-                                    <Button BorderThickness="0" Background="Transparent" Command="{Binding DataContext.OpenFileCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding Path}">
-                                        <Image Source="{Binding Path}" Width="170" Height="85" RenderOptions.BitmapScalingMode="HighQuality"/>
-                                    </Button>
-
-                                    <TextBlock Margin="0,5,0,0" Height="39" Width="170" Text="{Binding Name}" TextWrapping="Wrap" TextAlignment="Center" Foreground="White" FontSize="14"/>
-
-                                </StackPanel>
-                            </Viewbox>
-
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </StackPanel>
             

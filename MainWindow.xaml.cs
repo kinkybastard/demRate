@@ -3,6 +3,7 @@ using demRate.FRAMES.FrameInfo;
 using demRate.FRAMES.FrameMedia;
 using demRate.LOGIC.FrameInfo;
 using demRate.MODELS;
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -12,7 +13,10 @@ namespace demRate
 {
     public partial class MainWindow : Window
     {
-        private readonly PageAboutFolder pageAboutFolder = new();
+        private readonly TagService tagService = new();
+
+        private readonly PageAboutFolder pageAboutFolder;
+        private readonly PageAboutFile pageAboutFile;
         private readonly PageFolderContent pageFolderContent = new();
         private readonly PageVideoViewer pageVideoViewer = new();
 
@@ -27,9 +31,22 @@ namespace demRate
             }
         }
 
+        public List<string> PathsList = [];
+
         public MainWindow()
         {
             InitializeComponent();
+
+            tagService.Load();
+
+            var folderVM = new PageAboutFolderVM(tagService);
+            var fileVM = new PageAboutFileVM(tagService);
+
+            pageAboutFolder = new PageAboutFolder(folderVM);
+            pageAboutFile = new PageAboutFile(fileVM);
+
+            // Принимаем список медиа
+            App.Messenger.Register<MainWindow, PathsListMessage, string>(this, "PageFolderContent", (r, m) => r.PathsList = m.Value);
 
             // Принимаем название выбранного пользователем файла
             App.Messenger.Register<MainWindow, FileNameMessage, string>(this, "PageFolderContent", (r, m) => r.FileName = m.Value);
@@ -134,7 +151,9 @@ namespace demRate
         {
             if (RightMenu.Content is PageVideoViewer) return;
 
-            pageVideoViewer.SetVideoPath(value);
+            pageVideoViewer.SetVideoPath(value, PathsList);
+
+            LeftMenu.Content = pageAboutFile;
             RightMenu.Content = pageVideoViewer;
         }
 
@@ -148,6 +167,7 @@ namespace demRate
             pageVideoViewer._mediaPlayer.Media?.Dispose();
             pageVideoViewer.ExitFullscreen();
 
+            LeftMenu.Content = pageAboutFolder;
             RightMenu.Content = pageFolderContent;
         }
     }

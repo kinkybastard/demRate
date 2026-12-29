@@ -1,10 +1,13 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 using demRate.MODELS;
 using demRate.WINDOWS;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
+using System.Windows;
 
 namespace demRate.LOGIC.FrameInfo
 {
@@ -139,8 +142,94 @@ namespace demRate.LOGIC.FrameInfo
             }
         }
 
-        public PageAboutFolderVM()
+        private readonly IMessenger _messenger;
+
+        [ObservableProperty]
+        private bool _star1IsChecked = false;
+        [ObservableProperty]
+        private bool _star2IsChecked = false;
+        [ObservableProperty]
+        private bool _star3IsChecked = false;
+        [ObservableProperty]
+        private bool _star0IsChecked = false;
+
+
+        int?[] _filterStars = [null, null, null, null];
+
+        [RelayCommand]
+        private void ToggleStar(string starName)
         {
+            switch (starName)
+            {
+                case "1":
+                    if (Star1IsChecked == true)
+                    {
+                        _filterStars[0] = 1;
+                    }
+                    else
+                    {
+                        _filterStars[0] = null;
+                    }
+                    break;
+
+                case "2":
+                    if (Star2IsChecked == true)
+                    {
+                        _filterStars[1] = 2;
+                    }
+                    else
+                    {
+                        _filterStars[1] = null;
+                    }
+                    break;
+
+                case "3":
+                    if (Star3IsChecked == true)
+                    {
+                        _filterStars[2] = 3;
+                    }
+                    else
+                    {
+                        _filterStars[2] = null;
+                    }
+                    break;
+
+                case "0":
+                    if (Star0IsChecked == true)
+                    {
+                        _filterStars[3] = 0;
+                    }
+                    else
+                    {
+                        _filterStars[3] = null;
+                    }
+                    break;
+            }
+
+            _messenger.Send(new FilterStarsMessage(_filterStars?.ToArray()));
+        }
+
+        HashSet<string> _filterTags = [];
+
+        [RelayCommand]
+        private void ToggleTag(string tagName)
+        {
+            if (_filterTags.Contains(tagName))
+            {
+                _filterTags.Remove(tagName);
+            }
+            else
+            {
+                _filterTags.Add(tagName);
+            }
+
+            _messenger.Send(new FilterTagsMessage(_filterTags.ToHashSet()));
+        }
+
+        public PageAboutFolderVM(TagService tagService)
+        {
+            _messenger = App.Messenger;
+
             // Принимаем сообщение (FolderName) из PageFolderContentVM
             App.Messenger.Register<PageAboutFolderVM, FolderNameMessage, string>(
                 this,
@@ -148,12 +237,7 @@ namespace demRate.LOGIC.FrameInfo
                 (r, m) => r.FolderName = m.Value);
 
             // Загрузка тегов
-            List<Tag> tags = LoadTags();
-            
-            foreach (Tag tag in tags)
-            {
-                TagList.Add(tag);
-            }
+            TagList = tagService.Tags;
         }
 
         [RelayCommand]
@@ -165,33 +249,6 @@ namespace demRate.LOGIC.FrameInfo
             {
                 windowAddTag.ShowDialog();
             }
-        }
-
-        private List<Tag> LoadTags()
-        {
-            if (!File.Exists("tags.json"))
-            {
-                return [];
-            }
-
-            var tags = new List<Tag>();
-
-            foreach (string line in File.ReadLines("tags.json"))
-            {
-                string trimmed = line.Trim();
-                if (trimmed.Length == 0)
-                {
-                    continue;
-                }
-
-                Tag? tag = JsonSerializer.Deserialize<Tag>(trimmed);
-                if (tag != null)
-                {
-                    tags.Add(tag);
-                }
-            }
-
-            return tags;
         }
 
         partial void OnFolderNameChanged(string value)
