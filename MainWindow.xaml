@@ -14,7 +14,7 @@
         Background="#222222"
         
         WindowStartupLocation="CenterScreen"
-        PreviewMouseDown="Window_PreviewMouseDown">
+        MouseDown="Window_MouseDown">
 
     <!--WindowStyle="None"-->
     <!--Background="Transparent"-->

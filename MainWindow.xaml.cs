@@ -2,8 +2,10 @@
 using demRate.FRAMES.FrameInfo;
 using demRate.FRAMES.FrameMedia;
 using demRate.LOGIC.FrameInfo;
+using demRate.LOGIC.FrameMedia;
 using demRate.MODELS;
 using System.Diagnostics;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -14,6 +16,23 @@ namespace demRate
     public partial class MainWindow : Window
     {
         private readonly TagService tagService = new();
+
+        private static readonly HashSet<string> ImagesExtensions =
+        [
+            ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp"
+        ];
+
+        private static readonly HashSet<string> VideosExtensions =
+        [
+            ".mp4", ".mkv", ".avi", ".mov", ".webm", ".flv", ".wmv", ".mpg", ".mpeg", ".ts"
+
+        ];
+
+        private static readonly HashSet<string> AudioExtensions =
+        [
+            ".mp3", ".flac", ".aac", ".ac3", ".m4a", ".ogg", ".opus", ".wav", ".wma"
+        ];
+
 
         private readonly PageAboutFolder pageAboutFolder;
         private readonly PageAboutFile pageAboutFile;
@@ -121,7 +140,7 @@ namespace demRate
         }
 
         // Назначение кнопок мыши XButton1 и XButton2
-        private void Window_PreviewMouseDown(object sender, MouseButtonEventArgs e)
+        private void Window_MouseDown(object sender, MouseButtonEventArgs e)
         {
             if (e.XButton1 != MouseButtonState.Pressed && e.XButton2 != MouseButtonState.Pressed)
                 return;
@@ -144,17 +163,42 @@ namespace demRate
                     BackToFolderContent();
                 }
             }
+            else if (RightMenu.Content is PageImageViewer)
+            {
+                if (e.XButton1 == MouseButtonState.Pressed)
+                {
+                    BackToFolderContent();
+                }
+            }
         }
+
+        private readonly PageImageViewerVM _pageImageViewerVM = new();
 
         // Открытие окна воспроизведения
         private void OnFileNameChanged(string value)
         {
             if (RightMenu.Content is PageVideoViewer) return;
 
-            pageVideoViewer.SetVideoPath(value, PathsList);
+            FileInfo fileInfo = new(value);
+
+            // Открываем файл в соответствующем окне для воспроизведения
+            if (ImagesExtensions.Contains(fileInfo.Extension.ToLowerInvariant()))
+            {
+                // Передаем в VM 
+                _pageImageViewerVM.CurrentImagePath = value;
+                _pageImageViewerVM.ImagesPaths = PathsList;
+
+                RightMenu.Content = new PageImageViewer(_pageImageViewerVM);
+            }
+            if (VideosExtensions.Contains(fileInfo.Extension.ToLowerInvariant()))
+            {
+                pageVideoViewer.SetVideoPath(value, PathsList);
+
+                RightMenu.Content = pageVideoViewer;
+            }
 
             LeftMenu.Content = pageAboutFile;
-            RightMenu.Content = pageVideoViewer;
+
         }
 
         // Возврат в окно просмотра содержимого папок (PageFolderContent)
@@ -162,13 +206,22 @@ namespace demRate
         {
             if (RightMenu.Content is PageFolderContent) return;
 
-            pageVideoViewer.StopVideo();
-            pageVideoViewer._mediaPlayer.Stop();
-            pageVideoViewer._mediaPlayer.Media?.Dispose();
-            pageVideoViewer.ExitFullscreen();
+            if (RightMenu.Content is PageVideoViewer)
+            {
+                pageVideoViewer.StopVideo();
+                pageVideoViewer._mediaPlayer.Stop();
+                pageVideoViewer._mediaPlayer.Media?.Dispose();
+                pageVideoViewer.ExitFullscreen();
 
-            LeftMenu.Content = pageAboutFolder;
-            RightMenu.Content = pageFolderContent;
+                LeftMenu.Content = pageAboutFolder;
+                RightMenu.Content = pageFolderContent;
+            }
+
+            if (RightMenu.Content is PageImageViewer)
+            {
+                LeftMenu.Content = pageAboutFolder;
+                RightMenu.Content = pageFolderContent;
+            }
         }
     }
 }

@@ -188,7 +188,7 @@ namespace demRate.FRAMES.FrameMedia
         {
             _mediaPlayer.Media?.Dispose();
             var media = new Media(_libVLC, new Uri(pageVideoViewerVM.VideoPath));
-            media.ParsedChanged += Media_ParsedChanged;
+            // media.ParsedChanged += Media_ParsedChanged;
             _mediaPlayer.Media = media;
             pageVideoViewerVM.IsPlaying = true;
             _mediaPlayer.Play();
