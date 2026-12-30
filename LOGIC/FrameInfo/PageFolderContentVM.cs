@@ -87,6 +87,7 @@ namespace demRate.LOGIC.FrameInfo
 
             // Здесь найденные медиа с оценкой/тегами
             List<RatedMediaFile> mediaFiles = [];
+            List<CapsuleFile> unratedMediaFiles = [];
 
             bool starsAllNull = FilterStars != null
                                 && FilterStars[0] is null
@@ -100,7 +101,7 @@ namespace demRate.LOGIC.FrameInfo
             // Получаем список файлов в выбранной папке
             foreach (string filePath in Directory.GetFiles(_folderName))
             {
-                FileInfo fileInfo = new FileInfo(filePath);
+                FileInfo fileInfo = new(filePath);
 
                 // Пропускаем файл, если он не поддерживается
                 if (!ImagesExtensions.Contains(fileInfo.Extension.ToLowerInvariant()) && !VideosExtensions.Contains(fileInfo.Extension.ToLowerInvariant()) && !AudioExtensions.Contains(fileInfo.Extension.ToLowerInvariant()))
@@ -117,11 +118,25 @@ namespace demRate.LOGIC.FrameInfo
                 // Сравниваем файлы в папке и загруженное медиа
                 RatedMediaFile? mediaFile = RatedMedia.FirstOrDefault(m => m.Id == stringBytes);
 
+                // Отделяем оцененные/тегнутые файлы от нетронутых
                 if (mediaFile != null)
                 {
                     mediaFiles.Add(mediaFile);
                 }
+                else
+                {
+                    SaveCapsuleFiles(fileInfo, unratedMediaFiles);
+                }
             }
+
+            // Сразу выводим список неоцененных файлов, если Stars = Unrated (0) и нет других оценок
+            bool starsOnlyUnrated = FilterStars != null
+                                    && FilterStars[0] is null
+                                    && FilterStars[1] is null
+                                    && FilterStars[2] is null
+                                    && FilterStars[3] == 0;
+
+            if (starsOnlyUnrated) { CapsuleFiles = new ObservableCollection<CapsuleFile>(unratedMediaFiles); return; }
 
             // Здесь найденные медиа с оценкой/тегами
             List<RatedMediaFile> ratedMediaFiles = [];
@@ -246,6 +261,54 @@ namespace demRate.LOGIC.FrameInfo
                 FolderName = folderDialog.FolderName;
             }
         }
+
+
+
+
+        private List<CapsuleFile> SaveCapsuleFiles(FileInfo fileInfo, List<CapsuleFile> capsuleFiles)
+        {
+            if (ImagesExtensions.Contains(fileInfo.Extension.ToLowerInvariant()))
+            {
+                CapsuleFile capsuleImage = new()
+                {
+                    Name = fileInfo.Name,
+                    Path = fileInfo.FullName,
+                };
+
+                capsuleFiles.Add(capsuleImage);
+            }
+
+            if (VideosExtensions.Contains(fileInfo.Extension.ToLowerInvariant()))
+            {
+                BitmapImage bitmapImage = CreateVideoPreview(fileInfo.FullName);
+
+                CapsuleFile capsuleVideo = new()
+                {
+                    Name = fileInfo.Name,
+                    Path = fileInfo.FullName,
+                    VideoPreview = bitmapImage
+                };
+
+                capsuleFiles.Add(capsuleVideo);
+            }
+
+            if (AudioExtensions.Contains(fileInfo.Extension.ToLowerInvariant()))
+            {
+                CapsuleFile capsuleAudio = new()
+                {
+                    Name = fileInfo.Name,
+                    Path = fileInfo.FullName,
+                };
+
+                capsuleFiles.Add(capsuleAudio);
+            }
+
+            return capsuleFiles;
+        }
+
+
+
+
 
         [RelayCommand]
         private void NavigateBack()

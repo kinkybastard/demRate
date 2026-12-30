@@ -164,6 +164,8 @@ namespace demRate.LOGIC.FrameInfo
                 case "1":
                     if (Star1IsChecked == true)
                     {
+                        Star0IsChecked = false;
+
                         _filterStars[0] = 1;
                     }
                     else
@@ -175,6 +177,8 @@ namespace demRate.LOGIC.FrameInfo
                 case "2":
                     if (Star2IsChecked == true)
                     {
+                        Star0IsChecked = false;
+
                         _filterStars[1] = 2;
                     }
                     else
@@ -186,6 +190,8 @@ namespace demRate.LOGIC.FrameInfo
                 case "3":
                     if (Star3IsChecked == true)
                     {
+                        Star0IsChecked = false;
+
                         _filterStars[2] = 3;
                     }
                     else
@@ -197,7 +203,11 @@ namespace demRate.LOGIC.FrameInfo
                 case "0":
                     if (Star0IsChecked == true)
                     {
-                        _filterStars[3] = 0;
+                        Star1IsChecked = false;
+                        Star2IsChecked = false;
+                        Star3IsChecked = false;
+                        
+                        _filterStars = [null, null, null, 0];
                     }
                     else
                     {

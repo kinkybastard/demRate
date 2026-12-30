@@ -64,7 +64,7 @@ namespace demRate.LOGIC.FrameInfo
 
             switch (starName)
             {
-                case "0": Star0IsChecked = true; CurrentFile.Rate = 0; break;
+                case "0": Star0IsChecked = true; break;
                 case "1": Star1IsChecked = true; CurrentFile.Rate = 1; break;
                 case "2": Star2IsChecked = true; CurrentFile.Rate = 2; break;
                 case "3": Star3IsChecked = true; CurrentFile.Rate = 3; break;
