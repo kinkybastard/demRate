@@ -131,6 +131,8 @@ namespace demRate.FRAMES.FrameMedia
             ImageViewer.MouseDown -= ImageViewer_MouseDown;
 
             ExitFullscreen();
+
+            DataContext = null;
         }
     }
 }

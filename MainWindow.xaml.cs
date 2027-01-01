@@ -37,8 +37,6 @@ namespace demRate
         private readonly PageAboutFolder pageAboutFolder;
         private readonly PageAboutFile pageAboutFile;
         private readonly PageFolderContent pageFolderContent = new();
-        private readonly PageVideoViewer pageVideoViewer = new();
-
         private string _fileName = string.Empty;
         public string FileName
         {
@@ -172,6 +170,7 @@ namespace demRate
             }
         }
 
+        private readonly PageVideoViewerVM _pageVideoViewerVM = new();
         private readonly PageImageViewerVM _pageImageViewerVM = new();
 
         // Открытие окна воспроизведения
@@ -192,9 +191,10 @@ namespace demRate
             }
             if (VideosExtensions.Contains(fileInfo.Extension.ToLowerInvariant()))
             {
-                pageVideoViewer.SetVideoPath(value, PathsList);
+                _pageVideoViewerVM.CurrentVideoPath = value;
+                _pageVideoViewerVM.VideosPaths = PathsList;
 
-                RightMenu.Content = pageVideoViewer;
+                RightMenu.Content = new PageVideoViewer(_pageVideoViewerVM);
             }
 
             LeftMenu.Content = pageAboutFile;
@@ -208,11 +208,6 @@ namespace demRate
 
             if (RightMenu.Content is PageVideoViewer)
             {
-                pageVideoViewer.StopVideo();
-                pageVideoViewer._mediaPlayer.Stop();
-                pageVideoViewer._mediaPlayer.Media?.Dispose();
-                pageVideoViewer.ExitFullscreen();
-
                 LeftMenu.Content = pageAboutFolder;
                 RightMenu.Content = pageFolderContent;
             }

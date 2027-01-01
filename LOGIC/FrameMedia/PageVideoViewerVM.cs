@@ -10,6 +10,7 @@ namespace demRate.LOGIC.FrameMedia
     {
         private readonly IMessenger _messenger;
 
+        // Ресурсы иконок
         private readonly DrawingImage _playIcon = new(new GeometryDrawing
         {
             Geometry = Geometry.Parse("F1 M16,16z M0,0z M10.804,8L5,4.633 5,11.367z M11.596,7.304A0.802,0.802,0,0,1,11.596,8.696L5.233,12.388C4.713,12.69,4,12.345,4,11.692L4,4.308C4,3.655,4.713,3.31,5.233,3.612z"),
@@ -34,8 +35,20 @@ namespace demRate.LOGIC.FrameMedia
             Brush = new SolidColorBrush(Colors.White)
         });
 
+        // Состояния видео
+
         [ObservableProperty]
-        private string _videoPath;
+        private List<string> _videosPaths;
+
+        [ObservableProperty]
+        private string _currentVideoPath;
+
+        [ObservableProperty]
+        private int _currentPathIndex;
+
+        public int TotalVideosCount { get; set; }
+
+        // Состояния проигрывателя
 
         [ObservableProperty]
         private bool _isPlaying = true;
@@ -47,26 +60,44 @@ namespace demRate.LOGIC.FrameMedia
         private bool _isMuted = false;
 
         [ObservableProperty]
+        private string _remainingTime;
+
+        // Иконки
+
+        [ObservableProperty]
         private DrawingImage _playPauseIcon;
 
         [ObservableProperty]
         private DrawingImage _volumeOnMuteIcon;
-
-        [ObservableProperty]
-        private int _currentPathIndex;
-
-        [ObservableProperty]
-        private int _totalVideosCount;
-
-        [ObservableProperty]
-        private string _remainingTime;
 
 
         public PageVideoViewerVM()
         {
             PlayPauseIcon = _pauseIcon;
             VolumeOnMuteIcon = _volumeOnIcon;
+
             _messenger = App.Messenger;
+        }
+
+
+        [RelayCommand]
+        private void NextVideo()
+        {
+            if (CurrentPathIndex < TotalVideosCount)
+            {
+                CurrentPathIndex++;
+                CurrentVideoPath = VideosPaths[CurrentPathIndex - 1];
+            }
+        }
+
+        [RelayCommand]
+        private void PreviousVideo()
+        {
+            if (CurrentPathIndex > 1)
+            {
+                CurrentPathIndex--;
+                CurrentVideoPath = VideosPaths[CurrentPathIndex - 1];
+            }
         }
 
         [RelayCommand]
@@ -108,6 +139,18 @@ namespace demRate.LOGIC.FrameMedia
             }
         }
 
+        [RelayCommand]
+        private void Exit()
+        {
+            _messenger.Send(new ReturnToPageFolderContent());
+        }
+
+        partial void OnVideosPathsChanged(List<string> value)
+        {
+            TotalVideosCount = value.Count;
+            CurrentPathIndex = value.FindIndex(x => x == _currentVideoPath) + 1;
+        }
+
         partial void OnIsPlayingChanged(bool oldValue, bool newValue) 
         { 
             PlayPauseIcon = newValue ? _pauseIcon : _playIcon; 
@@ -118,7 +161,7 @@ namespace demRate.LOGIC.FrameMedia
             VolumeOnMuteIcon = newValue ? _volumeMuteIcon : _volumeOnIcon;
         }
 
-        partial void OnVideoPathChanged(string value) 
+        partial void OnCurrentVideoPathChanged(string value) 
         { 
             _messenger.Send(new FileNameMessage(value), "PageAboutFile"); 
         }

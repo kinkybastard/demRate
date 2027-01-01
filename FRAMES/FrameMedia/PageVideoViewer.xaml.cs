@@ -1,246 +1,238 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Messaging;
-using demRate.LOGIC.FrameInfo;
-using demRate.LOGIC.FrameMedia;
-using demRate.MODELS;
+﻿using demRate.LOGIC.FrameMedia;
 using LibVLCSharp.Shared;
-using LibVLCSharp.WPF;
 using System.Diagnostics;
-using System.Drawing;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
-using System.Windows.Input;
-using System.Windows.Threading;
 
 namespace demRate.FRAMES.FrameMedia
 {
     public partial class PageVideoViewer : UserControl
     {
-        private readonly PageVideoViewerVM pageVideoViewerVM = new();
-        private readonly IMessenger _messenger;
-        public LibVLC _libVLC { get; }
-        public MediaPlayer _mediaPlayer { get; }
-        //private string _videoPath = string.Empty;
-        //public string VideoPath
-        //{
-        //    get => _videoPath;
-        //    set
-        //    {
-        //        _videoPath = value;
-        //    }
-        //}
+        // Ядро VLC
+        public LibVLC _libVLC = new();
 
-        public PageVideoViewer()
+        // Ссылка на медиапроигрыватель
+        public MediaPlayer _mediaPlayer;
+
+        // Текущее воспроизводимое видео
+        private string VideoPathToPlay;
+        public PageVideoViewerVM _pageVideoViewerVM { get; set; }
+
+        public PageVideoViewer(PageVideoViewerVM pageVideoViewerVM)
         {
             InitializeComponent();
 
-            _messenger = App.Messenger;
+            _pageVideoViewerVM = pageVideoViewerVM;
+
+            // _messenger = App.Messenger;
+
+            // Создаем видеоплеер
+            _mediaPlayer = new(_libVLC);
+
+            // Присваимваем его VideoViewer
+            VideoViewer.MediaPlayer = _mediaPlayer;
 
             DataContext = pageVideoViewerVM;
 
-            _libVLC = new LibVLC();
-            _mediaPlayer = new MediaPlayer(_libVLC);
+            // Подписка на изменения свойств в PageVideoViewerVM
+            pageVideoViewerVM.PropertyChanged += PageVideoViewerVM_PropertyChanged;
+            VideoPathToPlay = pageVideoViewerVM.CurrentVideoPath;
+            
+            _mediaPlayer.TimeChanged += MediaPlayer_TimeChanged;
+            _mediaPlayer.EndReached += MediaPlayer_EndReached;
 
-            // Действия при завершении видео
-            _mediaPlayer.EndReached += _mediaPlayer_EndReached;
+            // Подписка на действия с SliderDuration
+            SliderDuration.PreviewMouseLeftButtonDown += SliderDuration_MouseLeftButtonDown;
+            SliderDuration.PreviewMouseLeftButtonUp += SliderDuration_MouseLeftButtonUp;
 
-            // Отслеживание позиции видеовоспроизведения
-            _mediaPlayer.PositionChanged += _mediaPlayer_PositionChanged;
+            // Подписка на действия с SliderVolume
+            SliderVolume.PreviewMouseLeftButtonDown += SliderVolume_PreviewMouseLeftButtonDown;
+            SliderVolume.PreviewMouseLeftButtonUp += SliderVolume_PreviewMouseLeftButtonUp;
+            SliderVolume.ValueChanged += SliderVolume_ValueChanged;
 
-            // Отслеживание звука видео
-            SliderVolume.ValueChanged += SliderVolume_VolumeChanged;
-            _mediaPlayer.Volume = 50;
-            SliderVolume.Value = _mediaPlayer.Volume;
+            // Подписка на кнопки NextButton и PreviousButton
+            ButtonNext.PreviewMouseRightButtonDown += ButtonNext_PreviewMouseRightButtonDown;
+            ButtonNext.PreviewMouseLeftButtonDown += ButtonNext_PreviewMouseLeftButtonDown;
+            ButtonPrevious.PreviewMouseRightButtonDown += ButtonPrevious_PreviewMouseRightButtonDown;
+            ButtonPrevious.PreviewMouseLeftButtonDown += ButtonPrevious_PreviewMouseLeftButtonDown;
 
-            // Отслеживание времени до окончания видео
-            _mediaPlayer.TimeChanged += _mediaPlayer_TimeChanged;
-
-            // Отслеживание изменений свойств VM
-            pageVideoViewerVM.PropertyChanged += VMPropertyChanged;
-
-            // Действия при загрузке страницы
-            Loaded += Page_Loaded;
+            Loaded += PageVideoViewer_Loaded;
+            Unloaded += PageVideoViewer_Unloaded;
         }
 
-        // Время до окончания видео
-        private void _mediaPlayer_TimeChanged(object? sender, MediaPlayerTimeChangedEventArgs e)
+        // Нажатие ПКМ по ButtonNext
+        private void ButtonNext_PreviewMouseRightButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
-            long remainingMs = _mediaPlayer.Length - _mediaPlayer.Time;
-
-            TimeSpan remaining = TimeSpan.FromMilliseconds(remainingMs);
-
-            pageVideoViewerVM.RemainingTime = $"-{remaining.Minutes:D2}:{remaining.Seconds:D2}";
+            _pageVideoViewerVM.NextVideoCommand.Execute(null);
         }
 
-
-        // Узнаем ФПС видео после его инициализации
-        
-        private double _currentFps;
-        
-        private void Media_ParsedChanged(object? sender, MediaParsedChangedEventArgs e)
+        // Нажатие ПКМ по ButtonPrevious
+        private void ButtonPrevious_PreviewMouseRightButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
-            MediaTrack? videoTrack = _mediaPlayer?.Media?.Tracks.FirstOrDefault(t => t.TrackType == TrackType.Video);
+            _pageVideoViewerVM.PreviousVideoCommand.Execute(null);
+        }
 
-            if (videoTrack == null) return;
+        // Нажатие ЛКМ по ButtonNext
+        private void ButtonNext_PreviewMouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            GoNextPreviousFrame('+');
+        }
+       
+        // Нажатие ЛКМ по ButtonPrevious
+        private void ButtonPrevious_PreviewMouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            GoNextPreviousFrame('-');
+        }
 
-            double fps;
+        //
+        //
+        //
 
-            if (videoTrack.Value.Data.Video.FrameRateDen > 0)
+        private bool _isDraggingDuration;
+        private double _sliderDurationClickValue;
+
+
+        // SliderDuration отпустили
+        private void SliderDuration_MouseLeftButtonUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            // Если это ползунок
+            if (_isDraggingDuration)
             {
-                fps = videoTrack.Value.Data.Video.FrameRateNum / videoTrack.Value.Data.Video.FrameRateDen;
+                // Снимаем видео с паузы
+                _mediaPlayer.SetPause(false);
+                _pageVideoViewerVM.IsPlaying = true;
+
+                // Назначаем Position видео значение из SliderDuration
+                float sliderValue = (float)SliderDuration.Value;
+                _mediaPlayer.Position = sliderValue;
+
+                Debug.WriteLine("ОТЖАТ");
+                _isDraggingDuration = false;
             }
+            // Иначе это слайдер
             else
             {
-                // Стандартное значение, если ФПС видео неизвестен
-                fps = 30;
+                SliderDuration.Value = _sliderDurationClickValue;
+                _mediaPlayer.Position = (float)(SliderDuration.Value);
             }
-
-            _currentFps = fps;
         }
-
-
-        //
-        //
-        // Ползунки громкости
-        //
-        //
-
-
-        private bool _isVolumeDragging;
-
-        // Перемещение
-        private void SliderVolume_ChangePosition(object sender, DragStartedEventArgs e)
+        
+        // SliderDuration зажат
+        private void SliderDuration_MouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
-            _isVolumeDragging = true;
+            // Если это ползунок
+            if (e.OriginalSource is FrameworkElement { TemplatedParent: Thumb })
+            {
+                // Ставим видео на паузу
+                _mediaPlayer.SetPause(true);
+                _pageVideoViewerVM.IsPlaying = false;
+
+                Debug.WriteLine("ПОЛЗУНОК ЗАЖАТ");
+                _isDraggingDuration = true;
+            }
+            // Иначе это слайдер
+            else
+            {
+                Point clickPosition = e.GetPosition(SliderDuration);
+
+                double sliderWidth = SliderDuration.RenderSize.Width;
+                double ratio = Math.Clamp(clickPosition.X / sliderWidth, 0.0, 1.0);
+
+                _sliderDurationClickValue = SliderDuration.Minimum + ratio * (SliderDuration.Maximum - SliderDuration.Minimum);
+            }
         }
 
-        // Присваивание
-        private void SliderVolume_SetPosition(object sender, DragCompletedEventArgs e)
+        private bool _ignoreVolumeSync;
+        private bool _isDraggingVolume;
+        private double _sliderVolumeClickValue;
+        private int _savedVolume;
+
+        // SliderVolume отпустили
+        private void SliderVolume_PreviewMouseLeftButtonUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
-            _isVolumeDragging = false;
+            //// _savedVolume = _mediaPlayer.Volume;
 
-            _mediaPlayer.Volume = (int)SliderVolume.Value;
-            _savedVolume = _mediaPlayer.Volume;
+            //// Если это ползунок
+            //if (_isDraggingVolume)
+            //{
+            //    // Назначаем Position видео значение из SliderVolume
+            //    int sliderValue = (int)SliderVolume.Value;
+            //    _mediaPlayer.Volume = sliderValue;
+
+            //    _isDraggingVolume = false;
+
+            //}
+            //// Иначе это слайдер
+            //else
+            //{
+            //    SliderVolume.Value = _sliderVolumeClickValue;
+            //    _mediaPlayer.Volume = (int)(SliderVolume.Value);
+
+            //}
         }
 
-        // Действия при изменении значения слайдера
-        private void SliderVolume_VolumeChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        // SliderVolume зажат
+        private void SliderVolume_PreviewMouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            //_savedVolume = _mediaPlayer.Volume;
+            // Если это ползунок
+            if (e.OriginalSource is FrameworkElement { TemplatedParent: Thumb })
+            {
+                _isDraggingVolume = true;
+            }
+            //// Иначе это слайдер
+            else
+            {
+                Point clickPosition = e.GetPosition(SliderVolume);
+
+                double sliderWidth = SliderVolume.RenderSize.Width;
+                double ratio = Math.Clamp(clickPosition.X / sliderWidth, 0.0, 1.0);
+
+                _sliderVolumeClickValue = SliderVolume.Minimum + ratio * (SliderVolume.Maximum - SliderVolume.Minimum);
+
+                SliderVolume.Value = _sliderVolumeClickValue;
+                _mediaPlayer.Volume = (int)(SliderVolume.Value);
+            }
+        }
+
+        private void SliderVolume_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
             if (_ignoreVolumeSync) return;
 
-            if (_isVolumeDragging)
+            if (_isDraggingVolume)
             {
                 _mediaPlayer.Volume = (int)e.NewValue;
             }
 
-            pageVideoViewerVM.IsMuted = (int)e.NewValue == 0;
-        }
-
-
-        //
-        //
-        // Ползунки воспроизведения
-        //
-        //
-
-
-        // Перемещение
-        private void SliderDuration_ChangePosition(object sender, DragStartedEventArgs e)
-        {
-            pageVideoViewerVM.IsPlaying = false;
-            _mediaPlayer.SetPause(true);
-        }
-        
-        // Присваивание
-        private void SliderDuration_SetPosition(object sender, DragCompletedEventArgs e)
-        {
-            pageVideoViewerVM.IsPlaying = true;
-            _mediaPlayer.Position = (float)SliderDuration.Value;
-        }
-       
-        // Действия при изменении значения слайдера
-        private void _mediaPlayer_PositionChanged(object? sender, MediaPlayerPositionChangedEventArgs e)
-        {
-            Dispatcher.Invoke(() => SliderDuration.Value = e.Position);
-        }
-
-
-        //
-        //
-        //
-        //
-        //
-
-
-        // Действия при завершении видео
-        private void _mediaPlayer_EndReached(object? sender, EventArgs e)
-        {
-            Dispatcher.Invoke(() =>
+            if ((int)e.NewValue == 0)
             {
-                SliderDuration.Value = 0;
-                pageVideoViewerVM.IsPlaying = false;
-            });
-        }
-
-        // Перезапустить видео
-        private void PlayCurrentVideo()
-        {
-            _mediaPlayer.Media?.Dispose();
-            var media = new Media(_libVLC, new Uri(pageVideoViewerVM.VideoPath));
-            // media.ParsedChanged += Media_ParsedChanged;
-            _mediaPlayer.Media = media;
-            pageVideoViewerVM.IsPlaying = true;
-            _mediaPlayer.Play();
-        }
-
-        // Реакция на изменение свойств в PageVideoViewerVM
-        private int _savedVolume = 0;
-        private bool _ignoreVolumeSync;
-        private void VMPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
-        {
-            // Полный экран
-            if (e.PropertyName == nameof(PageVideoViewerVM.IsFullscreen))
-            {
-                if (pageVideoViewerVM.IsFullscreen == true)
-                {
-                    EnterFullscreen();
-                }
-                else
-                {
-                    ExitFullscreen();
-                }
+                _pageVideoViewerVM.IsMuted = true;
             }
-
-            // Старт/пауза
-            if (e.PropertyName == nameof(PageVideoViewerVM.IsPlaying))
+            else
             {
-                if (pageVideoViewerVM.IsPlaying)
-                {
-                    if (_mediaPlayer.State == VLCState.Ended || _mediaPlayer.State == VLCState.Stopped)
-                    {
-                        _mediaPlayer.Stop();
-                        _mediaPlayer.Media?.Dispose();
-                        _mediaPlayer.Media = new Media(_libVLC, new Uri(pageVideoViewerVM.VideoPath));
-
-
-                    }
-                    _mediaPlayer.Play();
-                }
-                else
-                {
-                    _mediaPlayer.SetPause(true);
-                }
+                _pageVideoViewerVM.IsMuted = false;
             }
+        }
 
-            // Мут
+        //
+        //
+        //
+
+        // Реакция на изменения свойств в PageVideoViewerVM
+        private void PageVideoViewerVM_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            // Ссылка на PageVideoViewerVM
+            PageVideoViewerVM viewModel = sender as PageVideoViewerVM;
+
             if (e.PropertyName == nameof(PageVideoViewerVM.IsMuted))
             {
                 _ignoreVolumeSync = true;
 
-                if (pageVideoViewerVM.IsMuted == true)
+                if (viewModel.IsMuted)
                 {
                     _savedVolume = _mediaPlayer.Volume;
+
                     _mediaPlayer.Volume = 0;
                     SliderVolume.Value = 0;
                 }
@@ -252,47 +244,103 @@ namespace demRate.FRAMES.FrameMedia
 
                 _ignoreVolumeSync = false;
             }
+
+            if (e.PropertyName == nameof(PageVideoViewerVM.IsFullscreen))
+            {
+                if (viewModel.IsFullscreen)
+                {
+                    EnterFullscreen();
+                }
+                else
+                {
+                    ExitFullscreen();
+                }
+            }
+
+            if (e.PropertyName == nameof(PageVideoViewerVM.CurrentVideoPath))
+            {
+                VideoPathToPlay = viewModel!.CurrentVideoPath;
+
+                ClearMediaPlayerAndPlay(VideoPathToPlay);
+
+                // Меняем иконку
+                viewModel.IsPlaying = true;
+            }
+
+            if (e.PropertyName == nameof(PageVideoViewerVM.IsPlaying))
+            {
+                if (viewModel.IsPlaying == true)
+                {
+                    _mediaPlayer.SetPause(false);
+                }
+                else
+                {
+                    _mediaPlayer.SetPause(true);
+                }
+            }
         }
 
-
-
-
-        // Получаем текущее видео и список видео для воспроизведения
-
-        //partial void OnVideoPathChanged()
-        //{
-        //    _messenger.Send(new FileNameMessage(path), "PageAboutFile");
-        //}
-
-        private List<string> _videoListPaths;
-        private int _currentPathIndex;
-
-        public void SetVideoPath(string path, List<string> paths)
+        // Очистка _mediaPlayer и воспроизведение нового видео
+        private async Task ClearMediaPlayerAndPlay(string videoPath)
         {
-            _videoListPaths = paths;
-            _currentPathIndex = _videoListPaths.IndexOf(path);
+            if (_mediaPlayer.Media != null)
+                await Task.Run(() => _mediaPlayer.Media.Dispose());
 
-            // Уведомляем VM об изменении
-            pageVideoViewerVM.CurrentPathIndex = _currentPathIndex + 1;
-            pageVideoViewerVM.TotalVideosCount = _videoListPaths.Count;
+            if (_mediaPlayer.Media != null)
+                await Task.Run(() => _mediaPlayer.Stop());
 
-            pageVideoViewerVM.VideoPath = _videoListPaths[_currentPathIndex];
+            _mediaPlayer.Media = new(_libVLC, videoPath);
+            _mediaPlayer.Play();
         }
 
-        public void StopVideo()
+        // Получение FPS текущего видео
+        private double _currentVideoFPS;
+
+        private void GetCurrentVideoFPS(string currentVideoPath)
         {
-            _mediaPlayer.Stop();
-            _mediaPlayer.Media?.Dispose();
+            MediaTrack? videoTrack = _mediaPlayer?.Media?.Tracks.FirstOrDefault(t => t.TrackType == TrackType.Video);
+
+            if (videoTrack == null) return;
+
+            double fps;
+            if (videoTrack.Value.Data.Video.FrameRateDen > 0)
+            {
+                fps = (double)videoTrack.Value.Data.Video.FrameRateNum / videoTrack.Value.Data.Video.FrameRateDen;
+            }
+            else
+            {
+                // Стандартное значение, если ФПС видео неизвестен
+                fps = 30;
+            }
+
+            _currentVideoFPS = fps;
         }
 
+        private void GoNextPreviousFrame(char direction)
+        {
+            _mediaPlayer.SetPause(true);
+            _pageVideoViewerVM.IsPlaying = false;
+
+            if (direction == '+')
+            {
+                SliderDuration.Value += 0.1 / _currentVideoFPS;
+            }
+            else
+            {
+                SliderDuration.Value -= 0.1 / _currentVideoFPS;
+            }
+
+            _mediaPlayer.Position = (float)SliderDuration.Value;
+        }
 
         //
-        // ПОЛНОЭКРАННЫЙ РЕЖИМ
         //
+        // 
 
+        // Вход в полноэкранный режим
 
-        private Window _fsWindow;
-        private FrameworkElement _pageContent;
+        private Window? _fsWindow;
+        private FrameworkElement? _pageContent;
 
         private void EnterFullscreen()
         {
@@ -314,6 +362,7 @@ namespace demRate.FRAMES.FrameMedia
             _fsWindow.Show();
         }
 
+        // Выход из полноэкранного режима
         public void ExitFullscreen()
         {
             if (_fsWindow == null) return;
@@ -326,179 +375,88 @@ namespace demRate.FRAMES.FrameMedia
             Content = content;
         }
 
-
         //
-        // ДЕЙСТВИЯ ПРИ ЗАПУСКЕ СТРАНИЦЫ
         //
+        // 
 
-
-        private void Page_Loaded(object sender, RoutedEventArgs e)
+        // Действия, когда видео закончится
+        private async void MediaPlayer_EndReached(object? sender, EventArgs e)
         {
-            // Назначение методов на ползунок в SliderDuration
-            Track? trackDuration = SliderDuration.Template.FindName("PART_Track", SliderDuration) as Track;
+            // Пересоздаем текущее видео
+            await ClearMediaPlayerAndPlay(VideoPathToPlay);
 
-            if (trackDuration?.Thumb != null)
+            // После этого ставим на паузу, слайдер на минимальное значение
+            Dispatcher.Invoke(() =>
             {
-                trackDuration.Thumb.DragStarted += SliderDuration_ChangePosition;
-                trackDuration.Thumb.DragCompleted += SliderDuration_SetPosition;
-            }
-
-            // Назначение методов на ползунок в SliderVolume
-            Track? trackVolume = SliderVolume.Template.FindName("PART_Track", SliderVolume) as Track;
-
-            if (trackVolume?.Thumb != null)
-            {
-                trackVolume.Thumb.DragStarted += SliderVolume_ChangePosition;
-                trackVolume.Thumb.DragCompleted += SliderVolume_SetPosition;
-            }
-
-            if (pageVideoViewerVM.VideoPath != null)
-            {
-                VideoView.MediaPlayer = _mediaPlayer;
-
-                _mediaPlayer.Play(new Media(_libVLC, new Uri(pageVideoViewerVM.VideoPath)));
-                PlayCurrentVideo();
-            }
-
-            Focus();
+                _mediaPlayer.SetPause(true);
+                SliderDuration.Value = SliderDuration.Minimum;
+                _pageVideoViewerVM.IsPlaying = false;
+            });
         }
 
+        // Движок загрузил информацию о видео
+        private void Media_ParsedChanged(object? sender, MediaParsedChangedEventArgs e)
+        {
+            GetCurrentVideoFPS(VideoPathToPlay);
+        }
+
+        // Синхронизация пройденного времени в видео с ползунком SliderDuration
+        private void MediaPlayer_TimeChanged(object? sender, MediaPlayerTimeChangedEventArgs e)
+        {
+            Dispatcher.Invoke(() => SliderDuration.Value = _mediaPlayer.Position);
+        }
 
         //
-        // ФУНКЦИИ КНОПОК
         //
+        // 
 
-
-        // Стрелка влево
-        private void LeftChevron_MouseDown(object sender, MouseButtonEventArgs e)
-        {   
-            // Перемотать на 1 кадр назад
-            if (e.ChangedButton == MouseButton.Left)
-            {
-                PreviousFrame();
-
-                e.Handled = true;
-            }
-
-            // Предыдущее видео
-            if (e.ChangedButton == MouseButton.Right)
-            {
-                PreviousVideo();
-
-                e.Handled = true;
-
-            }
-        }
-
-        // Стрелка вправо
-        private void RightChevron_MouseDown(object sender, MouseButtonEventArgs e)
+        // Включение полученного из VM видео
+        private void PageVideoViewer_Loaded(object sender, RoutedEventArgs e)
         {
-            if (e.ChangedButton == MouseButton.Left)
-            {
-                NextFrame();
+            // Получаем медиа
+            ClearMediaPlayerAndPlay(VideoPathToPlay);
 
-                e.Handled = true;
-            }
+            // Ожидаем конец сбора информации по видео
+            _mediaPlayer.Media.ParsedChanged += Media_ParsedChanged;
 
-            // Следующее видео
-            if (e.ChangedButton == MouseButton.Right)
-            {
-                NextVideo();
-
-                e.Handled = true;
-            }
-        }
-
-        // Методы
-        public void NextFrame()
-        {
-            // Перемотать на 1 кадр вперед
-            _mediaPlayer.SetPause(true);
-
-            double fps = _currentFps;
-            if (fps <= 0) fps = 30;
-
-            double durationSec = _mediaPlayer.Length / 1000.0;
-            if (durationSec <= 0) return;
-
-            double frameStep = 1.0 / fps / durationSec;
-
-            SliderDuration.Value = Math.Min(1.0, SliderDuration.Value + frameStep);
-
-            _mediaPlayer.Position = (float)SliderDuration.Value;
-            pageVideoViewerVM.IsPlaying = false;
-        }
-        public void PreviousFrame()
-        {
-            _mediaPlayer.SetPause(true);
-
-            double fps = _currentFps;
-            if (fps <= 0) fps = 30;
-
-            double durationSec = _mediaPlayer.Length / 1000.0;
-            if (durationSec <= 0) return;
-
-            double frameStep = 1.0 / fps / durationSec;
-
-            SliderDuration.Value = Math.Max(0.0, SliderDuration.Value - frameStep);
-
-            _mediaPlayer.Position = (float)SliderDuration.Value;
-            pageVideoViewerVM.IsPlaying = false;
+            _mediaPlayer.Volume = 50;
+            SliderVolume.Value = 50;
         }
         
-        public void NextVideo()
+        // Отписка от событий при выходе из страницы
+        private void PageVideoViewer_Unloaded(object sender, RoutedEventArgs e)
         {
-            if (_currentPathIndex < _videoListPaths.Count - 1)
-            {
-                _currentPathIndex += 1;
+            _mediaPlayer.TimeChanged -= MediaPlayer_TimeChanged;
+            _mediaPlayer.EndReached -= MediaPlayer_EndReached;
 
-                // Уведомляем VM об изменении
-                pageVideoViewerVM.CurrentPathIndex = _currentPathIndex + 1;
+            SliderDuration.PreviewMouseLeftButtonDown -= SliderDuration_MouseLeftButtonDown;
+            SliderDuration.PreviewMouseLeftButtonUp -= SliderDuration_MouseLeftButtonUp;
 
-                pageVideoViewerVM.VideoPath = _videoListPaths[_currentPathIndex];
+            SliderVolume.PreviewMouseLeftButtonDown -= SliderVolume_PreviewMouseLeftButtonDown;
+            SliderVolume.PreviewMouseLeftButtonUp -= SliderVolume_PreviewMouseLeftButtonUp;
+            SliderVolume.ValueChanged -= SliderVolume_ValueChanged;
 
-                PlayCurrentVideo();
-            }
-        }
+            ButtonNext.PreviewMouseRightButtonDown -= ButtonNext_PreviewMouseRightButtonDown;
+            ButtonNext.PreviewMouseLeftButtonDown -= ButtonNext_PreviewMouseLeftButtonDown;
+            ButtonPrevious.PreviewMouseRightButtonDown -= ButtonPrevious_PreviewMouseRightButtonDown;
+            ButtonPrevious.PreviewMouseLeftButtonDown -= ButtonPrevious_PreviewMouseLeftButtonDown;
 
-        public void PreviousVideo()
-        {
-            if (_currentPathIndex > 0)
-            {
-                _currentPathIndex -= 1;
-
-                // Уведомляем VM об изменении
-                pageVideoViewerVM.CurrentPathIndex = _currentPathIndex + 1;
-
-                pageVideoViewerVM.VideoPath = _videoListPaths[_currentPathIndex];
-
-                PlayCurrentVideo();
-            }
-        }
-
-        // Кнопка выхода
-        private void VideViewerExit_Click(object sender, RoutedEventArgs e)
-        {
             ExitFullscreen();
 
+            Loaded -= PageVideoViewer_Loaded;
+            Unloaded -= PageVideoViewer_Unloaded;
+
             _mediaPlayer.Stop();
-            _mediaPlayer.Media?.Dispose();
+            _mediaPlayer.Dispose();
+            _mediaPlayer = null!;
 
-            _messenger.Send(new ReturnToPageFolderContent());
-        }
+            _libVLC.Dispose(); 
+            _libVLC = null!;
 
-        private void UserControl_KeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.Key == Key.Z)
-            {
-                PreviousFrame();
-                e.Handled = true;
-            }
-            if (e.Key == Key.X)
-            {
-                NextFrame();
-                e.Handled= true;
-            }
+            if (DataContext is PageVideoViewerVM viewModel)
+                viewModel.PropertyChanged -= PageVideoViewerVM_PropertyChanged;
+
+            DataContext = null;
         }
     }
 }
