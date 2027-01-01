@@ -6,7 +6,7 @@
       xmlns:vlc="clr-namespace:LibVLCSharp.WPF;assembly=LibVLCSharp.WPF"
       xmlns:local="clr-namespace:demRate.FRAMES.FrameMedia"
       mc:Ignorable="d" 
-      
+      Focusable="True"
       d:DesignHeight="633.04"
       d:DesignWidth="866.2">
 

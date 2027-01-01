@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 
 namespace demRate.FRAMES.FrameMedia
 {
@@ -57,9 +58,29 @@ namespace demRate.FRAMES.FrameMedia
             ButtonPrevious.PreviewMouseRightButtonDown += ButtonPrevious_PreviewMouseRightButtonDown;
             ButtonPrevious.PreviewMouseLeftButtonDown += ButtonPrevious_PreviewMouseLeftButtonDown;
 
+            // Подписка на нажатие клавиш
+            this.KeyDown += PageVideoViewer_KeyDown;
+
             Loaded += PageVideoViewer_Loaded;
             Unloaded += PageVideoViewer_Unloaded;
         }
+
+        // Нажатие клавиш
+        private void PageVideoViewer_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+        {
+            if (e.Key == Key.Z)
+            {
+                GoNextPreviousFrame('-');
+            }
+            else if (e.Key == Key.C)
+            {
+                GoNextPreviousFrame('+');
+            }
+        }
+
+        //
+        //
+        //
 
         // Нажатие ПКМ по ButtonNext
         private void ButtonNext_PreviewMouseRightButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
@@ -291,6 +312,8 @@ namespace demRate.FRAMES.FrameMedia
 
             _mediaPlayer.Media = new(_libVLC, videoPath);
             _mediaPlayer.Play();
+
+            _pageVideoViewerVM.IsPlaying = true;
         }
 
         // Получение FPS текущего видео
@@ -421,6 +444,9 @@ namespace demRate.FRAMES.FrameMedia
 
             _mediaPlayer.Volume = 50;
             SliderVolume.Value = 50;
+
+            // Фокусируеся на окне для работы PageVideoViewer_KeyDown
+            this.Focus();
         }
         
         // Отписка от событий при выходе из страницы
